@@ -9,8 +9,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   FaStar,
   FaComments,
-  FaEnvelope,
-  FaFacebook,
   FaCalendarAlt,
   FaBell,
   FaCamera,
@@ -129,10 +127,10 @@ function EventGallery() {
 
   const images = [
 
-    `${import.meta.env.BASE_URL}gallery/1.jpg`,
-    `${import.meta.env.BASE_URL}gallery/2.jpg`,
-    `${import.meta.env.BASE_URL}gallery/3.jpg`,
-    `${import.meta.env.BASE_URL}gallery/4.jpg`
+    `${process.env.PUBLIC_URL}/gallery/1.jpg`,
+    `${process.env.PUBLIC_URL}/gallery/2.jpg`,
+    `${process.env.PUBLIC_URL}/gallery/3.jpg`,
+    `${process.env.PUBLIC_URL}/gallery/4.jpg`
 
   ];
 
@@ -204,10 +202,10 @@ export default function Announcements() {
   const [openCalendar, setOpenCalendar] = useState(false);
 
   const pdfUrl =
-    `${import.meta.env.BASE_URL}files/collegiate-calendar-term2563.pdf`;
+    `${process.env.PUBLIC_URL}/files/collegiate-calendar-term2563.pdf`;
 
   const bgImage =
-    `${import.meta.env.BASE_URL}assets/announcement-bg.jpg`;
+    `${process.env.PUBLIC_URL}/assets/announcement-bg.jpg`;
 
   return (
     <>
@@ -371,6 +369,45 @@ export default function Announcements() {
 
           </motion.div>
 
+        )}
+      </AnimatePresence>
+
+      {/* FEEDBACK MODAL */}
+
+      <AnimatePresence>
+        {openFeedback && (
+          <motion.div
+            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="bg-darkblue text-yellow w-full max-w-md rounded-3xl shadow-2xl p-6"
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.9 }}
+            >
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-bold text-lg">Website Feedback</h3>
+                <button
+                  onClick={() => setOpenFeedback(false)}
+                  className="bg-yellow/20 px-4 py-1.5 rounded-full text-sm"
+                >
+                  Close
+                </button>
+              </div>
+              <p className="text-sm text-yellow/90 mb-5">
+                Have suggestions or concerns about the SSC Fortis website? Send us an email directly.
+              </p>
+              <a
+                href="mailto:sscfortis@gmail.com?subject=SSC Fortis Website Feedback"
+                className="inline-block bg-yellow text-maroon px-5 py-2 rounded-full font-semibold text-sm"
+              >
+                Email sscfortis@gmail.com
+              </a>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
 

@@ -15,10 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import jsPDF from "jspdf";
 import { FaBookOpen } from "react-icons/fa";
 
-import {
-  SSC_ACCOMPLISHMENTS,
-  SSC_ANNOUNCEMENTS,
-} from "./sscData";
+import { SSC_ACCOMPLISHMENTS } from "./sscData";
 
 /* ============================================================
    COVER META INFORMATION

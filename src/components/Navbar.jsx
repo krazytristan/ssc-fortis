@@ -115,19 +115,19 @@ function StudentServices({ isOpen, onClose }) {
 
 /* ================= NAVBAR ================= */
 
+const links = [
+  { label: "Home", id: "home" },
+  { label: "About", id: "about" },
+  { label: "News", id: "news" },
+  { label: "Events", id: "events" },
+  { label: "Officers", id: "officers" },
+];
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
   const [pdfOpen, setPdfOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
-
-  const links = [
-    { label: "Home", id: "home" },
-    { label: "About", id: "about" },
-    { label: "News", id: "news" },
-    { label: "Events", id: "events" },
-    { label: "Officers", id: "officers" },
-  ];
 
   useEffect(() => {
     const handleScroll = () => {
