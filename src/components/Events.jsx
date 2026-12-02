@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { FaCalendarAlt } from "react-icons/fa";
+import { FaCalendarAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { useState } from "react";
 
 /* ================= EVENTS DATA ================= */
@@ -29,9 +29,6 @@ const events = [
     description:
       "Values-driven pageant advocating SDGs, environmental awareness, and youth leadership.",
   },
-
-  /* ===== NEW SSC PROGRAMS ===== */
-
   {
     title: "Project ACE",
     date: "Ongoing",
@@ -62,73 +59,98 @@ export default function Events() {
   return (
     <section
       id="events"
-      className="relative py-20 px-4 bg-darkblue text-yellow overflow-hidden"
+      className="relative py-24 px-4 sm:px-6 bg-ivory text-navy overflow-hidden"
     >
-      {/* Soft background glow */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-yellow/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-maroon/20 rounded-full blur-3xl" />
+      <div className="max-w-7xl mx-auto">
+        {/* HEADER */}
+        <div className="text-center mb-14">
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-crimson mb-3">
+            Programs & Initiatives
+          </span>
+          <h2 className="font-display text-4xl md:text-5xl font-extrabold text-navy">
+            Upcoming SSC Events
+          </h2>
+          <div className="w-16 h-1 bg-gold mx-auto rounded-full mt-4" />
+        </div>
 
-      {/* TITLE */}
-      <h2 className="text-4xl md:text-5xl font-bold mb-14 text-center tracking-wide relative z-10">
-        Upcoming SSC Events
-      </h2>
+        {/* EVENTS GRID */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-7">
+          {visibleEvents.map((event, i) => {
+            const isOngoing = event.date === "Ongoing";
+            return (
+              <motion.div
+                key={`${event.title}-${i}`}
+                className="
+                  bg-white text-navy p-7 rounded-3xl
+                  border border-navy/10
+                  shadow-card hover:shadow-editorial hover:border-gold/50
+                  hover:-translate-y-1.5 transition-all duration-300
+                  flex flex-col justify-between
+                "
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: i * 0.08 }}
+              >
+                <div>
+                  {/* DATE */}
+                  <div className="flex items-center gap-2 mb-4 text-crimson">
+                    <FaCalendarAlt className="text-sm" />
+                    <p className="text-xs font-bold uppercase tracking-wider">
+                      {event.date}
+                    </p>
+                  </div>
 
-      {/* EVENTS GRID */}
-      <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-4 gap-10 max-w-7xl mx-auto">
-        {visibleEvents.map((event, i) => (
-          <motion.div
-            key={`${event.title}-${i}`}
+                  {/* TITLE */}
+                  <h3 className="font-display text-xl font-bold text-navy mb-3">
+                    {event.title}
+                  </h3>
+
+                  {/* DESCRIPTION */}
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {event.description}
+                  </p>
+                </div>
+
+                {/* STATUS */}
+                <div
+                  className={`mt-6 self-start px-4 py-1.5 rounded-full text-xs font-bold tracking-wide ${
+                    isOngoing
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-crimson/10 text-crimson border border-crimson/20"
+                  }`}
+                >
+                  {isOngoing ? "● Active Program" : "🚧 Coming Soon"}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* SEE MORE BUTTON */}
+        <div className="mt-14 text-center">
+          <button
+            onClick={() => setShowMore((prev) => !prev)}
             className="
-              bg-white text-darkblue p-7 rounded-3xl
-              shadow-xl hover:shadow-2xl
-              hover:-translate-y-2 transition-all duration-300
-              flex flex-col justify-between
+              inline-flex items-center gap-2.5
+              bg-crimson hover:bg-navy text-yellow
+              px-8 py-3.5 rounded-full
+              font-bold text-sm tracking-wide
+              shadow-card hover:shadow-editorial
+              transition-all duration-300
             "
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: i * 0.12 }}
           >
-            {/* DATE */}
-            <div className="flex items-center gap-3 mb-4 text-maroon">
-              <FaCalendarAlt className="text-lg" />
-              <p className="text-sm font-semibold italic">
-                {event.date}
-              </p>
-            </div>
-
-            {/* TITLE */}
-            <h3 className="text-xl font-bold mb-3">
-              {event.title}
-            </h3>
-
-            {/* DESCRIPTION */}
-            <p className="text-sm text-darkblue/80 leading-relaxed">
-              {event.description}
-            </p>
-
-            {/* STATUS */}
-            <div className="mt-6 self-start bg-maroon text-yellow px-5 py-2 rounded-full text-sm font-bold tracking-wide shadow-md">
-              🚧 Coming Soon
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* SEE MORE BUTTON */}
-      <div className="relative z-10 mt-14 text-center">
-        <button
-          onClick={() => setShowMore((prev) => !prev)}
-          className="
-            bg-yellow text-darkblue
-            px-8 py-3 rounded-full
-            font-bold tracking-wide
-            shadow-lg hover:shadow-xl
-            transition-all duration-300
-          "
-        >
-          {showMore ? "See Less Events ↑" : "See More Events ↓"}
-        </button>
+            {showMore ? (
+              <>
+                See Less Events <FaArrowUp className="text-xs" />
+              </>
+            ) : (
+              <>
+                See More Events <FaArrowDown className="text-xs" />
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </section>
   );

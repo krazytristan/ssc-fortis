@@ -20,7 +20,6 @@ const members = [
   { name: "Florencio John B. Fonte III", role: "Graphic Designer / Layout", photo: "assets/fonte.jpg", type: "Officer" },
 ];
 
-// duplicate for seamless infinite scroll
 const loopMembers = [...members, ...members];
 
 /* ================= COMPONENT ================= */
@@ -32,9 +31,8 @@ export default function Officers() {
 
   const [maxDrag, setMaxDrag] = useState(0);
   const [currentX, setCurrentX] = useState(0);
-  const autoSpeed = 55; // seconds
+  const autoSpeed = 55;
 
-  /* AUTO SCROLL */
   const startAutoScroll = useCallback(
     (trackWidth, fromX = 0) => {
       controls.start({
@@ -49,7 +47,6 @@ export default function Officers() {
     [controls]
   );
 
-  /* CALCULATE WIDTH */
   const calculate = useCallback(() => {
     if (!trackRef.current || !containerRef.current) return;
 
@@ -61,7 +58,6 @@ export default function Officers() {
     startAutoScroll(trackWidth, currentX);
   }, [currentX, startAutoScroll]);
 
-  /* INIT + RESIZE */
   useEffect(() => {
     calculate();
     window.addEventListener("resize", calculate);
@@ -71,44 +67,44 @@ export default function Officers() {
   return (
     <section
       id="officers"
-      className="relative py-20 px-4 overflow-hidden"
+      className="relative py-24 px-4 overflow-hidden bg-navy"
       style={{
         backgroundImage: "url(assets/ssc-bg2.jpg)",
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
-      {/* WHITE OVERLAY */}
-      <div className="absolute inset-0 bg-white/80 backdrop-blur-sm" />
+      {/* EDITORIAL OVERLAY */}
+      <div className="absolute inset-0 bg-gradient-to-b from-navy/92 via-navy/85 to-crimson/90 backdrop-blur-[2px]" />
 
       {/* CONTENT */}
       <div className="relative z-10">
-        <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center text-darkblue">
-          SSC Officers
-        </h2>
+        <div className="text-center mb-14">
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-yellow/90 mb-3">
+            Student Leadership
+          </span>
+          <h2 className="font-display text-4xl md:text-5xl font-extrabold text-ivory">
+            SSC Officers
+          </h2>
+          <div className="w-16 h-1 bg-yellow mx-auto rounded-full mt-4" />
+        </div>
 
         <div ref={containerRef} className="overflow-hidden">
           <motion.div
             ref={trackRef}
-            className="flex space-x-5 cursor-grab active:cursor-grabbing touch-pan-x"
+            className="flex space-x-6 cursor-grab active:cursor-grabbing touch-pan-x py-2"
             animate={controls}
             drag="x"
             dragConstraints={{ left: -maxDrag, right: 0 }}
             dragElastic={0.12}
             dragMomentum
             whileTap={{ cursor: "grabbing" }}
-
-            /* PAUSE AUTO */
             onMouseEnter={() => controls.stop()}
             onTouchStart={() => controls.stop()}
             onDragStart={() => controls.stop()}
-
-            /* TRACK POSITION */
             onUpdate={(latest) => {
               if (latest.x !== undefined) setCurrentX(latest.x);
             }}
-
-            /* RESUME AUTO */
             onMouseLeave={() =>
               startAutoScroll(trackRef.current.scrollWidth / 2, currentX)
             }
@@ -123,16 +119,17 @@ export default function Officers() {
               <div
                 key={`${member.name}-${i}`}
                 className="
-                  flex-shrink-0 w-56
-                  bg-gradient-to-br from-maroon to-darkblue
-                  p-4 rounded-2xl
-                  shadow-lg hover:shadow-xl
+                  flex-shrink-0 w-60
+                  bg-white/10 backdrop-blur-md
+                  border border-gold/30
+                  p-5 rounded-3xl
+                  shadow-card hover:border-yellow hover:bg-white/15
                   transition-all duration-300
-                  text-center relative
+                  text-center relative overflow-hidden
                 "
               >
                 {/* PHOTO */}
-                <div className="w-28 h-28 mx-auto rounded-full overflow-hidden border-2 border-yellow mb-3">
+                <div className="w-28 h-28 mx-auto rounded-full overflow-hidden border-2 border-yellow mb-4 shadow-md">
                   <img
                     src={member.photo}
                     alt={member.name}
@@ -141,24 +138,24 @@ export default function Officers() {
                 </div>
 
                 {/* NAME */}
-                <h3 className="text-sm font-bold text-yellow leading-tight mb-1">
+                <h3 className="font-display text-base font-bold text-ivory leading-snug mb-1.5">
                   {member.name}
                 </h3>
 
                 {/* ROLE */}
-                <span className="inline-block bg-yellow text-maroon font-semibold px-2 py-0.5 rounded-full text-[10px] mb-3">
+                <span className="inline-block bg-yellow text-crimson font-bold px-3 py-1 rounded-full text-[11px] mb-4">
                   {member.role}
                 </span>
 
                 {/* SOCIAL ICONS */}
-                <div className="flex justify-center space-x-4 text-yellow/70">
-                  <FaFacebookF size={14} />
-                  <FaInstagram size={14} />
-                  <FaTwitter size={14} />
+                <div className="flex justify-center space-x-4 text-ivory/60">
+                  <FaFacebookF size={13} className="hover:text-yellow transition" />
+                  <FaInstagram size={13} className="hover:text-yellow transition" />
+                  <FaTwitter size={13} className="hover:text-yellow transition" />
                 </div>
 
                 {/* TYPE BADGE */}
-                <div className="absolute top-0 right-0 bg-yellow text-maroon px-2 py-0.5 rounded-bl-md text-[10px] font-bold">
+                <div className="absolute top-3 right-3 bg-crimson/90 border border-gold/30 text-yellow px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
                   {member.type}
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { FaTimes, FaEnvelope, FaPrint, FaBars, FaBook } from "react-icons/fa";
 import ByLaws from "./ByLaws";
 
 /* ================= CONFIG ================= */
@@ -10,6 +11,14 @@ const PRINTING_FORM_URL =
 const PROJECT_ACE_EMAIL =
   "sscfortis@gmail.com";
 
+const links = [
+  { label: "Home", id: "home" },
+  { label: "About", id: "about" },
+  { label: "News", id: "news" },
+  { label: "Events", id: "events" },
+  { label: "Officers", id: "officers" },
+];
+
 /* ================= STUDENT SERVICES MODAL ================= */
 
 function StudentServices({ isOpen, onClose }) {
@@ -18,7 +27,7 @@ function StudentServices({ isOpen, onClose }) {
       {isOpen && (
         <>
           <motion.div
-            className="fixed inset-0 bg-black/60 z-50"
+            className="fixed inset-0 bg-navy/75 backdrop-blur-sm z-50"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -29,26 +38,43 @@ function StudentServices({ isOpen, onClose }) {
             className="
               fixed z-50 top-1/2 left-1/2
               w-[92%] max-w-lg
-              bg-white rounded-2xl shadow-2xl
+              bg-ivory rounded-3xl shadow-editorial border border-gold/30
               overflow-hidden
             "
-            initial={{ scale: 0.9, x: "-50%", y: "-50%" }}
-            animate={{ scale: 1, x: "-50%", y: "-50%" }}
-            exit={{ scale: 0.9, opacity: 0 }}
+            initial={{ scale: 0.94, opacity: 0, x: "-50%", y: "-50%" }}
+            animate={{ scale: 1, opacity: 1, x: "-50%", y: "-50%" }}
+            exit={{ scale: 0.94, opacity: 0, x: "-50%", y: "-50%" }}
+            transition={{ duration: 0.2 }}
           >
-            <div className="bg-maroon text-yellow px-5 py-4 flex justify-between items-center">
-              <h3 className="font-bold tracking-wide">
-                SSC Student Services
-              </h3>
-              <button onClick={onClose}>✕</button>
+            <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-6 py-5 flex justify-between items-center border-b border-gold/25">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-yellow/80 font-semibold">
+                  SSC–FORTIS
+                </p>
+                <h3 className="font-display text-xl font-bold tracking-wide text-yellow">
+                  Student Services
+                </h3>
+              </div>
+              <button
+                onClick={onClose}
+                aria-label="Close Student Services"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-ivory flex items-center justify-center transition"
+              >
+                <FaTimes />
+              </button>
             </div>
 
-            <div className="p-6 space-y-8 text-darkblue">
-              <div>
-                <h4 className="font-bold text-lg text-maroon">
-                  Project ACE
-                </h4>
-                <p className="text-sm leading-relaxed mb-4">
+            <div className="p-6 space-y-5 text-navy">
+              <div className="bg-white rounded-2xl p-5 border border-navy/10 shadow-sm">
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="w-9 h-9 rounded-xl bg-crimson/10 text-crimson flex items-center justify-center">
+                    <FaEnvelope />
+                  </span>
+                  <h4 className="font-bold text-lg text-crimson">
+                    Project ACE
+                  </h4>
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed mb-4">
                   Assistant Care with Excellence (ACE) is an SSC-led
                   initiative that provides academic assistance,
                   peer mentoring, and student welfare support.
@@ -57,22 +83,27 @@ function StudentServices({ isOpen, onClose }) {
                 <a
                   href={`mailto:${PROJECT_ACE_EMAIL}?subject=Project ACE Concern`}
                   className="
-                    inline-block
-                    bg-maroon text-yellow
-                    px-5 py-2 rounded-full
+                    inline-flex items-center gap-2
+                    bg-crimson text-yellow
+                    px-5 py-2.5 rounded-full
                     font-semibold text-sm
-                    hover:bg-maroon/90 transition
+                    hover:bg-navy transition shadow-sm
                   "
                 >
-                  📧 Email SSC Officers
+                  <FaEnvelope className="text-xs" /> Email SSC Officers
                 </a>
               </div>
 
-              <div>
-                <h4 className="font-bold text-lg text-maroon">
-                  SSC Printing Services
-                </h4>
-                <p className="text-sm leading-relaxed mb-4">
+              <div className="bg-white rounded-2xl p-5 border border-navy/10 shadow-sm">
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="w-9 h-9 rounded-xl bg-navy/10 text-navy flex items-center justify-center">
+                    <FaPrint />
+                  </span>
+                  <h4 className="font-bold text-lg text-crimson">
+                    SSC Printing Services
+                  </h4>
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed mb-4">
                   Affordable and student-friendly printing services
                   offered by the SSC to support academic needs.
                 </p>
@@ -82,25 +113,25 @@ function StudentServices({ isOpen, onClose }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="
-                    inline-block
-                    bg-maroon text-yellow
-                    px-6 py-3 rounded-full
+                    inline-flex items-center gap-2
+                    bg-navy text-yellow
+                    px-5 py-2.5 rounded-full
                     font-semibold text-sm
-                    hover:bg-maroon/90 transition
+                    hover:bg-crimson transition shadow-sm
                   "
                 >
-                  📤 Upload Documents for Printing
+                  <FaPrint className="text-xs" /> Upload Documents for Printing
                 </a>
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t text-right">
+            <div className="px-6 py-4 bg-white/70 border-t border-navy/10 flex justify-end">
               <button
                 onClick={onClose}
                 className="
-                  bg-maroon text-yellow
+                  bg-navy/10 hover:bg-navy/20 text-navy
                   px-5 py-2 rounded-full
-                  font-semibold
+                  font-semibold text-sm transition
                 "
               >
                 Close
@@ -114,14 +145,6 @@ function StudentServices({ isOpen, onClose }) {
 }
 
 /* ================= NAVBAR ================= */
-
-const links = [
-  { label: "Home", id: "home" },
-  { label: "About", id: "about" },
-  { label: "News", id: "news" },
-  { label: "Events", id: "events" },
-  { label: "Officers", id: "officers" },
-];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -166,39 +189,40 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 w-full z-40 bg-darkblue/70 backdrop-blur-lg border-b border-white/10 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center h-16">
-          <button onClick={goHome} className="flex items-center gap-3">
-            <img
-              src="assets/ssc-logo.png"
-              alt="SSC Logo"
-              className="w-9 h-9 object-contain"
-            />
-            <div className="leading-tight text-yellow text-left">
-              <div className="text-sm md:text-base font-extrabold tracking-widest">
+      <nav className="fixed top-0 left-0 w-full z-40 bg-navy/90 backdrop-blur-xl border-b border-gold/20 shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center h-20">
+          <button onClick={goHome} className="flex items-center gap-3.5 group text-left">
+            <div className="w-11 h-11 rounded-full bg-white/10 border border-gold/40 p-1.5 flex items-center justify-center group-hover:scale-105 transition">
+              <img
+                src={`${process.env.PUBLIC_URL}/assets/ssc-logo.png`}
+                alt="SSC Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="leading-tight">
+              <div className="text-xs sm:text-sm md:text-base font-extrabold tracking-[0.16em] text-yellow">
                 SUPREME STUDENT COUNCIL
               </div>
-
-              {/* ✅ VISIBLE SA MOBILE + TABLET + DESKTOP */}
-              <div className="text-[11px] italic text-yellow/70 leading-snug">
+              <div className="text-[10px] sm:text-[11px] text-ivory/75 leading-snug">
                 Federation of Organized Representative
-                <br />
+                <span className="hidden sm:inline"> • </span>
+                <br className="sm:hidden" />
                 Transformative Institutional Service
               </div>
             </div>
           </button>
 
-          {/* DESKTOP LINKS (LG ONLY) */}
-          <div className="hidden lg:flex items-center space-x-8 font-semibold text-sm">
+          {/* DESKTOP LINKS */}
+          <div className="hidden lg:flex items-center gap-7 font-semibold text-sm">
             {links.map((link) =>
               link.id === "home" ? (
                 <button
                   key={link.id}
                   onClick={goHome}
-                  className={`relative px-2 py-1 ${
+                  className={`relative py-1.5 transition ${
                     active === "home"
-                      ? "text-yellow after:absolute after:w-full after:h-0.5 after:bg-yellow after:-bottom-1 after:left-0"
-                      : "text-yellow/70 hover:text-yellow"
+                      ? "text-yellow after:absolute after:w-full after:h-0.5 after:bg-yellow after:-bottom-0.5 after:left-0 after:rounded-full"
+                      : "text-ivory/80 hover:text-yellow"
                   }`}
                 >
                   {link.label}
@@ -207,10 +231,10 @@ export default function Navbar() {
                 <a
                   key={link.id}
                   href={`#${link.id}`}
-                  className={`relative px-2 py-1 ${
+                  className={`relative py-1.5 transition ${
                     active === link.id
-                      ? "text-yellow after:absolute after:w-full after:h-0.5 after:bg-yellow after:-bottom-1 after:left-0"
-                      : "text-yellow/70 hover:text-yellow"
+                      ? "text-yellow after:absolute after:w-full after:h-0.5 after:bg-yellow after:-bottom-0.5 after:left-0 after:rounded-full"
+                      : "text-ivory/80 hover:text-yellow"
                   }`}
                 >
                   {link.label}
@@ -220,37 +244,38 @@ export default function Navbar() {
 
             <button
               onClick={() => setServicesOpen(true)}
-              className="text-yellow/70 hover:text-yellow"
+              className="text-ivory/80 hover:text-yellow transition"
             >
               Student Services
             </button>
 
             <button
               onClick={() => setPdfOpen(true)}
-              className="text-yellow/70 hover:text-yellow"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow text-crimson font-bold text-xs uppercase tracking-wider hover:bg-ivory transition shadow-sm"
             >
-              By-Laws
+              <FaBook className="text-[11px]" /> By-Laws
             </button>
           </div>
 
           {/* MOBILE + TABLET */}
           <button
             onClick={() => setOpen(!open)}
-            className="lg:hidden text-3xl text-yellow"
+            aria-label="Toggle Menu"
+            className="lg:hidden w-10 h-10 rounded-xl bg-white/10 text-yellow flex items-center justify-center text-lg hover:bg-white/15 transition"
           >
-            {open ? "✕" : "☰"}
+            {open ? <FaTimes /> : <FaBars />}
           </button>
         </div>
 
         <AnimatePresence>
           {open && (
             <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="lg:hidden bg-darkblue/90 backdrop-blur-lg"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="lg:hidden bg-navy/95 backdrop-blur-xl border-t border-gold/15 overflow-hidden"
             >
-              <div className="flex flex-col px-6 py-4 space-y-3">
+              <div className="flex flex-col px-6 py-4 space-y-2">
                 {links.map((link) => (
                   <a
                     key={link.id}
@@ -259,7 +284,11 @@ export default function Navbar() {
                       setOpen(false);
                       if (link.id === "home") goHome();
                     }}
-                    className="px-4 py-2 rounded-lg text-yellow/80 hover:bg-maroon/60"
+                    className={`px-4 py-2.5 rounded-xl font-medium transition ${
+                      active === link.id
+                        ? "bg-crimson/80 text-yellow"
+                        : "text-ivory/85 hover:bg-white/10"
+                    }`}
                   >
                     {link.label}
                   </a>
@@ -270,7 +299,7 @@ export default function Navbar() {
                     setServicesOpen(true);
                     setOpen(false);
                   }}
-                  className="px-4 py-2 rounded-lg text-yellow/80 hover:bg-maroon/60 text-left"
+                  className="px-4 py-2.5 rounded-xl text-ivory/85 hover:bg-white/10 text-left font-medium transition"
                 >
                   Student Services
                 </button>
@@ -280,7 +309,7 @@ export default function Navbar() {
                     setPdfOpen(true);
                     setOpen(false);
                   }}
-                  className="px-4 py-2 rounded-lg text-yellow/80 hover:bg-maroon/60 text-left"
+                  className="px-4 py-2.5 rounded-xl bg-yellow text-crimson font-bold text-left transition"
                 >
                   By-Laws
                 </button>

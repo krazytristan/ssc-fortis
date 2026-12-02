@@ -11,6 +11,11 @@ html {
   scroll-behavior: smooth;
 }
 
+::selection {
+  background-color: #FFD700;
+  color: #6B0F1A;
+}
+
 /* ============================================================
    SCROLLBAR (HIDDEN BUT SCROLLABLE)
 ============================================================ */

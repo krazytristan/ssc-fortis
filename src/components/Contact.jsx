@@ -6,6 +6,7 @@ import {
   FaInstagram,
   FaEnvelope,
   FaCommentDots,
+  FaTimes,
 } from "react-icons/fa";
 
 export default function Contact() {
@@ -82,9 +83,9 @@ export default function Contact() {
             onClick={() => setOpen(true)}
             className="
               fixed bottom-6 right-6 z-40
-              bg-yellow text-maroon
-              p-4 rounded-full shadow-xl
-              hover:bg-maroon hover:text-yellow
+              bg-yellow text-crimson border border-gold/40
+              p-4 rounded-full shadow-editorial
+              hover:bg-crimson hover:text-yellow
               transition transform hover:scale-110
             "
             aria-label="Contact SSC"
@@ -98,7 +99,7 @@ export default function Contact() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[999] bg-black/70 flex items-center justify-center px-4"
+            className="fixed inset-0 z-[999] bg-navy/75 backdrop-blur-sm flex items-center justify-center px-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -106,109 +107,124 @@ export default function Contact() {
           >
             <motion.div
               onClick={(e) => e.stopPropagation()}
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.94, opacity: 0 }}
               className="
-                bg-darkblue text-yellow
-                max-w-lg w-full rounded-3xl p-8
-                shadow-2xl
+                bg-ivory text-navy border border-gold/30
+                max-w-lg w-full rounded-3xl overflow-hidden
+                shadow-editorial
               "
             >
-              <h3 className="text-2xl font-bold mb-6 text-center">
-                Contact Supreme Student Council
-              </h3>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Your Name"
-                  required
-                  className="w-full p-3 rounded-xl bg-yellow text-darkblue font-semibold"
-                />
-
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Your Email"
-                  required
-                  className="w-full p-3 rounded-xl bg-yellow text-darkblue font-semibold"
-                />
-
-                <textarea
-                  rows="4"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Your Message"
-                  required
-                  className="w-full p-3 rounded-xl bg-yellow text-darkblue font-semibold"
-                />
-
-                {/* DATA PRIVACY */}
-                <label className="flex items-start gap-2 text-sm text-yellow/80">
-                  <input
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-1"
-                    required
-                  />
-                  I consent to the collection and processing of my personal data
-                  in accordance with the Data Privacy Act of 2012.
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={loading || !consent}
-                  className="
-                    w-full bg-yellow text-maroon font-bold
-                    py-3 rounded-full
-                    hover:bg-maroon hover:text-yellow
-                    transition disabled:opacity-50
-                  "
-                >
-                  {loading ? "Sending..." : "Send Message"}
-                </button>
-
-                {sent && (
-                  <p className="text-green-400 text-sm text-center font-semibold">
-                    ✔ Message sent successfully!
+              <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-6 py-5 flex justify-between items-center border-b border-gold/25">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-yellow/80 font-semibold">
+                    Get In Touch
                   </p>
-                )}
-              </form>
-
-              {/* SOCIAL */}
-              <div className="mt-6 flex justify-center gap-5">
-                <a
-                  href="https://web.facebook.com/profile.php?id=61580744985540"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-full bg-yellow text-maroon hover:bg-maroon hover:text-yellow"
+                  <h3 className="font-display text-xl font-bold text-yellow">
+                    Contact Supreme Student Council
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Close Contact Modal"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-ivory flex items-center justify-center transition"
                 >
-                  <FaFacebookF />
-                </a>
+                  <FaTimes />
+                </button>
+              </div>
 
-                <a
-                  href="mailto:ssc.amacclipa@gmail.com"
-                  className="p-3 rounded-full bg-yellow text-maroon hover:bg-maroon hover:text-yellow"
-                >
-                  <FaEnvelope />
-                </a>
+              <div className="p-6 sm:p-7">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your Name"
+                    required
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-navy/15 text-navy placeholder:text-slate-400 focus:outline-none focus:border-crimson transition text-sm font-medium"
+                  />
 
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-full bg-yellow text-maroon hover:bg-maroon hover:text-yellow"
-                >
-                  <FaInstagram />
-                </a>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Your Email"
+                    required
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-navy/15 text-navy placeholder:text-slate-400 focus:outline-none focus:border-crimson transition text-sm font-medium"
+                  />
+
+                  <textarea
+                    rows="4"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Your Message"
+                    required
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-navy/15 text-navy placeholder:text-slate-400 focus:outline-none focus:border-crimson transition text-sm font-medium"
+                  />
+
+                  {/* DATA PRIVACY */}
+                  <label className="flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
+                    <input
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                      className="mt-0.5 accent-crimson"
+                      required
+                    />
+                    I consent to the collection and processing of my personal data
+                    in accordance with the Data Privacy Act of 2012.
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={loading || !consent}
+                    className="
+                      w-full bg-crimson hover:bg-navy text-yellow font-bold
+                      py-3.5 rounded-full text-sm
+                      transition disabled:opacity-50 shadow-sm
+                    "
+                  >
+                    {loading ? "Sending..." : "Send Message"}
+                  </button>
+
+                  {sent && (
+                    <p className="text-emerald-600 text-sm text-center font-semibold">
+                      ✔ Message sent successfully!
+                    </p>
+                  )}
+                </form>
+
+                {/* SOCIAL */}
+                <div className="mt-6 pt-5 border-t border-navy/10 flex justify-center gap-4">
+                  <a
+                    href="https://web.facebook.com/profile.php?id=61580744985540"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-full bg-navy/10 text-navy hover:bg-crimson hover:text-yellow flex items-center justify-center transition"
+                  >
+                    <FaFacebookF />
+                  </a>
+
+                  <a
+                    href="mailto:ssc.amacclipa@gmail.com"
+                    className="w-10 h-10 rounded-full bg-navy/10 text-navy hover:bg-crimson hover:text-yellow flex items-center justify-center transition"
+                  >
+                    <FaEnvelope />
+                  </a>
+
+                  <a
+                    href="https://instagram.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-full bg-navy/10 text-navy hover:bg-crimson hover:text-yellow flex items-center justify-center transition"
+                  >
+                    <FaInstagram />
+                  </a>
+                </div>
               </div>
             </motion.div>
           </motion.div>

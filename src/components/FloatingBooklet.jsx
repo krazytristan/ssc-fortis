@@ -166,37 +166,43 @@ export default function FloatingBooklet() {
                   w-full max-w-6xl
                   h-[calc(var(--vh)*92)]
                   md:h-[calc(var(--vh)*88)]
-                  bg-white rounded-2xl shadow-2xl
+                  bg-ivory border border-gold/30 rounded-3xl shadow-editorial
                   overflow-hidden flex flex-col
                 "
               >
                 {/* HEADER */}
-                <div className="bg-maroon text-yellow px-5 py-3 flex justify-between items-center">
+                <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-6 py-4 flex justify-between items-center border-b border-gold/25">
                   <div className="flex flex-col">
-                    <span className="text-xs tracking-widest">
+                    <span className="text-[11px] font-bold tracking-[0.2em] text-yellow">
                       SUPREME STUDENT COUNCIL – FORTIS
                     </span>
-                    <span className="text-[10px] opacity-80">
+                    <span className="text-[10px] text-ivory/70 tracking-wider">
                       {stage.toUpperCase()}
                     </span>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2.5">
                     {stage !== "cover" && (
                       <button
                         onClick={() => setStage("cover")}
-                        className="bg-yellow text-maroon px-3 py-1 rounded text-xs"
+                        className="bg-white/10 hover:bg-white/20 text-ivory px-4 py-1.5 rounded-full text-xs font-semibold transition"
                       >
                         Back
                       </button>
                     )}
                     <button
                       onClick={exportPDF}
-                      className="bg-yellow text-maroon px-3 py-1 rounded text-xs"
+                      className="bg-yellow hover:bg-ivory text-crimson px-4 py-1.5 rounded-full text-xs font-bold transition"
                     >
                       PDF
                     </button>
-                    <button onClick={() => setOpen(false)}>✕</button>
+                    <button
+                      onClick={() => setOpen(false)}
+                      aria-label="Close Booklet"
+                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-ivory flex items-center justify-center transition text-sm"
+                    >
+                      ✕
+                    </button>
                   </div>
                 </div>
 
@@ -241,23 +247,30 @@ function CoverPage({ onClick }) {
   return (
     <div
       onClick={onClick}
-      className="h-full flex items-center justify-center cursor-pointer"
+      className="h-full flex items-center justify-center cursor-pointer relative"
       style={{
         backgroundImage: `url(${coverPage.coverImage})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
-      <div className="bg-black/60 p-10 rounded-xl text-yellow text-center max-w-xl">
-        <h1 className="text-5xl font-extrabold">
+      <div className="absolute inset-0 bg-gradient-to-b from-navy/75 via-crimson/60 to-navy/85" />
+      <div className="relative z-10 bg-navy/75 backdrop-blur-md border border-gold/40 p-10 rounded-3xl text-ivory text-center max-w-xl mx-4 shadow-editorial">
+        <p className="text-xs uppercase tracking-[0.25em] text-yellow font-bold mb-3">
+          Digital Publication
+        </p>
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-yellow">
           {coverPage.title}
         </h1>
-        <p className="text-xl mt-4">
+        <p className="text-lg sm:text-xl mt-4 text-ivory/90">
           {coverPage.subtitle}
         </p>
-        <p className="tracking-widest mt-4 text-sm">
+        <p className="tracking-[0.2em] uppercase mt-4 text-xs text-yellow/80 font-semibold">
           {coverPage.year}
         </p>
+        <span className="inline-block mt-6 px-5 py-2 rounded-full bg-yellow text-crimson text-xs font-bold uppercase tracking-wider">
+          Click to Open →
+        </span>
       </div>
     </div>
   );
@@ -269,26 +282,27 @@ function CoverPage({ onClick }) {
 
 function TableOfContents({ items, onSelect }) {
   return (
-    <div className="p-8 overflow-y-auto h-full">
-      <h2 className="text-3xl font-bold text-maroon mb-8">
+    <div className="p-8 overflow-y-auto h-full bg-ivory">
+      <h2 className="font-display text-3xl font-extrabold text-navy mb-2">
         Table of Contents
       </h2>
+      <div className="w-12 h-1 bg-gold rounded-full mb-8" />
 
-      <div className="space-y-5">
+      <div className="space-y-4">
         {items.map((item, i) => (
           <button
             key={item.id || i}
             onClick={() => onSelect(i)}
             className="
               block w-full text-left p-5
-              border rounded-xl
-              hover:bg-maroon/10 transition
+              bg-white border border-navy/10 rounded-2xl shadow-sm
+              hover:border-gold hover:shadow-card transition
             "
           >
-            <strong className="block text-lg">
+            <strong className="block font-display text-lg text-crimson">
               {item.title}
             </strong>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-slate-600">
               {item.subtitle}
             </span>
           </button>

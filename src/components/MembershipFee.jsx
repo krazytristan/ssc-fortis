@@ -11,6 +11,7 @@ import {
   FaUpload,
   FaArrowLeft,
   FaArrowRight,
+  FaTimes,
 } from "react-icons/fa";
 
 import gcashQR from "../assets/qrcode.jpg";
@@ -21,7 +22,7 @@ import gcashQR from "../assets/qrcode.jpg";
 const pages = [
   {
     title: "Membership Fee",
-    text: "₱100 – SSC Membership Fee (Per Trimester)", // 🔽 UPDATED
+    text: "₱100 – SSC Membership Fee (Per Trimester)",
     icon: <FaCoins />,
   },
   {
@@ -69,7 +70,6 @@ export default function MembershipFee({ user }) {
      BACKEND-READY UPLOAD
   ================================ */
   const handleUpload = async (e) => {
-    // 🔽 UPDATED: require login
     if (!user) {
       window.location.href = "/login";
       return;
@@ -112,7 +112,7 @@ export default function MembershipFee({ user }) {
 
     doc.setFontSize(12);
     doc.text(`Name: ${user?.name || "Student"}`, 20, 50);
-    doc.text("Amount: ₱100 (Per Trimester)", 20, 60); // 🔽 UPDATED
+    doc.text("Amount: ₱100 (Per Trimester)", 20, 60);
     doc.text("Payment Method: GCash", 20, 70);
     doc.text("Status: Confirmed", 20, 80);
 
@@ -128,23 +128,24 @@ export default function MembershipFee({ user }) {
             setOpen(true);
             setPage(0);
           }}
-          className="fixed left-0 top-1/4 z-50
-                     flex items-center gap-2
-                     bg-maroon/80 backdrop-blur-md text-yellow
-                     px-4 py-3 rounded-r-full shadow-2xl
-                     font-bold hover:scale-105 transition"
+          className="fixed left-0 top-1/4 z-40
+                     flex items-center gap-2.5
+                     bg-crimson/95 backdrop-blur-md text-yellow
+                     border border-l-0 border-gold/40
+                     px-4 py-3 rounded-r-full shadow-editorial
+                     font-bold text-sm hover:pl-5 transition-all"
         >
-          <FaIdBadge className="text-xl" />
-          <span className="hidden md:inline">Membership</span>
+          <FaIdBadge className="text-lg" />
+          <span className="hidden md:inline tracking-wide">Membership</span>
         </button>
       )}
 
       {/* PAID BADGE */}
       {paid && (
         <div className="fixed bottom-6 right-6 z-50
-                        bg-green-600 text-white
+                        bg-emerald-600 text-white
                         px-5 py-3 rounded-full
-                        flex items-center gap-2 shadow-xl">
+                        flex items-center gap-2 shadow-editorial font-semibold text-sm">
           <FaIdBadge /> Paid Member
         </div>
       )}
@@ -153,66 +154,96 @@ export default function MembershipFee({ user }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-40 bg-black/80
-                       flex items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-navy/75 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => setOpen(false)}
           >
             <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-[95%] md:w-[560px]
-                         max-h-[90vh]
-                         bg-gradient-to-br from-yellow to-amber-200
-                         text-maroon rounded-2xl
-                         shadow-[0_25px_70px_rgba(0,0,0,.6)]
-                         flex flex-col overflow-hidden"
+              className="w-full max-w-lg max-h-[90vh] bg-ivory text-navy rounded-3xl shadow-editorial border border-gold/30 flex flex-col overflow-hidden"
             >
               {/* HEADER */}
-              <div className="bg-maroon text-yellow px-6 py-4 flex justify-between items-center">
-                <h2 className="text-xl font-extrabold">
-                  SSC Membership
-                </h2>
-                <button onClick={() => setOpen(false)}>✕</button>
+              <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-6 py-5 flex justify-between items-center border-b border-gold/25">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-yellow/80 font-semibold">
+                    Student Privileges
+                  </p>
+                  <h2 className="font-display text-xl font-bold text-yellow">
+                    SSC Membership
+                  </h2>
+                </div>
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Close Membership Modal"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-ivory flex items-center justify-center transition"
+                >
+                  <FaTimes />
+                </button>
+              </div>
+
+              {/* STEP DOTS */}
+              <div className="flex justify-center gap-2 pt-5">
+                {pages.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setPage(idx)}
+                    aria-label={`Step ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all ${
+                      page === idx ? "w-8 bg-crimson" : "w-2 bg-navy/20"
+                    }`}
+                  />
+                ))}
               </div>
 
               {/* CONTENT */}
               <div className="flex-1 p-6 overflow-y-auto text-center">
-                <div className="text-5xl mb-3">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-crimson/10 text-crimson flex items-center justify-center text-3xl">
                   {pages[page].icon}
                 </div>
 
-                <h3 className="text-2xl font-extrabold">
+                <h3 className="font-display text-2xl font-bold text-navy">
                   {pages[page].title}
                 </h3>
 
-                <p className="mt-2">{pages[page].text}</p>
+                <p className="mt-2 text-slate-600 text-sm leading-relaxed max-w-sm mx-auto">
+                  {pages[page].text}
+                </p>
 
                 {pages[page].payment && !paid && (
-                  <div className="mt-6 bg-white/90 p-4 rounded-xl">
+                  <div className="mt-6 bg-white p-5 rounded-2xl border border-navy/10 shadow-sm">
                     <img
                       src={gcashQR}
                       alt="GCash QR"
-                      className="w-44 mx-auto mb-4"
+                      className="w-44 mx-auto mb-4 rounded-xl border border-slate-200"
                     />
 
-                    <p className="text-sm">
-                      Account Name:<br />
-                      <b>Kathryne Anne G. Sapon</b><br />
-                      <span className="text-xs">(SSC Treasurer)</span><br />
-                      <b>0908-655-8661</b><br /><br />
-                      Amount: <b>₱100.00 (Per Trimester)</b>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      Account Name:{" "}
+                      <b className="text-navy">Kathryne Anne G. Sapon</b>
+                      <br />
+                      <span className="text-xs text-slate-500">(SSC Treasurer)</span>
+                      <br />
+                      <b className="text-crimson text-base">0908-655-8661</b>
+                      <br />
+                      <span className="inline-block mt-2 px-3 py-1 rounded-full bg-ivory border border-gold/40 text-xs font-semibold text-navy">
+                        Amount: ₱100.00 (Per Trimester)
+                      </span>
                     </p>
 
-                    {/* 🔽 UPDATED BUTTON */}
-                    <label className="block mt-4 cursor-pointer">
+                    <label className="block mt-5 cursor-pointer">
                       <input
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        disabled={!user} // 🔽 UPDATED
+                        disabled={!user}
                         onChange={handleUpload}
                       />
-                      <div className="bg-maroon text-yellow py-3 rounded-lg
-                                      font-bold flex justify-center gap-2">
+                      <div className="bg-crimson hover:bg-navy text-yellow py-3 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm">
                         <FaUpload />
                         {!user
                           ? "Login to Upload Payment Proof"
@@ -225,8 +256,8 @@ export default function MembershipFee({ user }) {
                 )}
 
                 {paid && (
-                  <div className="mt-6 text-green-700">
-                    <FaCheckCircle className="text-5xl mx-auto" />
+                  <div className="mt-6 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
+                    <FaCheckCircle className="text-4xl mx-auto" />
                     <p className="font-bold mt-2">
                       Membership Activated
                     </p>
@@ -235,26 +266,25 @@ export default function MembershipFee({ user }) {
               </div>
 
               {/* FOOTER NAV */}
-              <div className="bg-maroon text-yellow px-6 py-4
-                              flex justify-between items-center">
+              <div className="bg-white/80 border-t border-navy/10 px-6 py-4 flex justify-between items-center">
                 <button
                   onClick={prevPage}
                   disabled={page === 0}
-                  className="bg-yellow text-maroon px-4 py-2 rounded disabled:opacity-40"
+                  className="inline-flex items-center gap-2 bg-navy/10 hover:bg-navy/20 text-navy px-4 py-2 rounded-full text-sm font-semibold disabled:opacity-40 transition"
                 >
-                  <FaArrowLeft /> Back
+                  <FaArrowLeft className="text-xs" /> Back
                 </button>
 
-                <span className="text-sm font-semibold">
-                  {page + 1} / {pages.length}
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Step {page + 1} of {pages.length}
                 </span>
 
                 <button
                   onClick={nextPage}
                   disabled={page === pages.length - 1}
-                  className="bg-yellow text-maroon px-4 py-2 rounded disabled:opacity-40"
+                  className="inline-flex items-center gap-2 bg-crimson hover:bg-navy text-yellow px-4 py-2 rounded-full text-sm font-semibold disabled:opacity-40 transition"
                 >
-                  Next <FaArrowRight />
+                  Next <FaArrowRight className="text-xs" />
                 </button>
               </div>
             </motion.div>
@@ -266,25 +296,31 @@ export default function MembershipFee({ user }) {
       <AnimatePresence>
         {showReceipt && (
           <motion.div
-            className="fixed inset-0 z-50 bg-black/70
-                       flex items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-navy/75 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => setShowReceipt(false)}
           >
             <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-xl p-6 w-[90%] md:w-[420px]"
+              className="bg-ivory border border-gold/30 rounded-3xl p-6 w-full max-w-md shadow-editorial text-navy"
             >
-              <h3 className="text-xl font-extrabold mb-4">
+              <h3 className="font-display text-2xl font-bold mb-4 text-crimson">
                 SSC Membership Receipt
               </h3>
-              <p>Amount: ₱100 (Per Trimester)</p>
-              <p>Payment: GCash</p>
-              <p className="text-green-600 font-bold">Confirmed</p>
+              <div className="space-y-2 text-sm text-slate-700 bg-white p-4 rounded-2xl border border-navy/10">
+                <p>Amount: <b className="text-navy">₱100 (Per Trimester)</b></p>
+                <p>Payment: <b className="text-navy">GCash</b></p>
+                <p className="text-emerald-600 font-bold">Status: Confirmed</p>
+              </div>
 
               <button
                 onClick={() => window.print()}
-                className="mt-4 w-full bg-maroon text-yellow py-2 rounded-lg
-                           flex justify-center gap-2"
+                className="mt-5 w-full bg-crimson hover:bg-navy text-yellow py-3 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition"
               >
                 <FaPrint /> Print / Save PDF
               </button>
