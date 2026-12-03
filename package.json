@@ -2,7 +2,7 @@
   "name": "ssc-fortis",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://krazytristan.github.io/ssc-fortis",
+  "homepage": ".",
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
     "@testing-library/dom": "^10.4.1",
