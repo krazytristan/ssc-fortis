@@ -1,21 +1,21 @@
 {
   "files": {
-    "main.css": "/ssc-fortis/static/css/main.956bf19a.css",
-    "main.js": "/ssc-fortis/static/js/main.5b5b72a6.js",
+    "main.css": "/ssc-fortis/static/css/main.e450d261.css",
+    "main.js": "/ssc-fortis/static/js/main.bf9e551a.js",
     "static/js/239.87573224.chunk.js": "/ssc-fortis/static/js/239.87573224.chunk.js",
     "static/js/977.4e74caa1.chunk.js": "/ssc-fortis/static/js/977.4e74caa1.chunk.js",
     "static/js/455.1af67e3e.chunk.js": "/ssc-fortis/static/js/455.1af67e3e.chunk.js",
     "static/media/hero-bg.jpg": "/ssc-fortis/static/media/hero-bg.cdb20c02489df833b288.jpg",
     "static/media/qrcode.jpg": "/ssc-fortis/static/media/qrcode.f828c9904fb3ef84b095.jpg",
     "index.html": "/ssc-fortis/index.html",
-    "main.956bf19a.css.map": "/ssc-fortis/static/css/main.956bf19a.css.map",
-    "main.5b5b72a6.js.map": "/ssc-fortis/static/js/main.5b5b72a6.js.map",
+    "main.e450d261.css.map": "/ssc-fortis/static/css/main.e450d261.css.map",
+    "main.bf9e551a.js.map": "/ssc-fortis/static/js/main.bf9e551a.js.map",
     "239.87573224.chunk.js.map": "/ssc-fortis/static/js/239.87573224.chunk.js.map",
     "977.4e74caa1.chunk.js.map": "/ssc-fortis/static/js/977.4e74caa1.chunk.js.map",
     "455.1af67e3e.chunk.js.map": "/ssc-fortis/static/js/455.1af67e3e.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.956bf19a.css",
-    "static/js/main.5b5b72a6.js"
+    "static/css/main.e450d261.css",
+    "static/js/main.bf9e551a.js"
   ]
 }
