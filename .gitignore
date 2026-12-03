@@ -30,4 +30,5 @@ Thumbs.db
 src/assets/*.mp4
 src/assets/*.mov
 public/assets/*.mp4
+!public/assets/ssc-video.mp4
 public/assets/*.mov

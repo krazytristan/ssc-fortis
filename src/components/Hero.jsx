@@ -14,15 +14,20 @@ export default function Hero() {
       id="hero"
       className="relative min-h-screen flex items-center text-ivory overflow-hidden pt-28 pb-24"
     >
-      {/* Background Image (tracked in git for Vercel builds) */}
-      <motion.img
-        src={heroBg}
-        alt="Supreme Student Council Campus"
-        className="absolute inset-0 w-full h-full object-cover"
-        initial={{ scale: 1.08 }}
-        animate={{ scale: 1.02 }}
-        transition={{ duration: 12, ease: "easeOut" }}
-      />
+      {/* Background Video with Hero Poster Fallback */}
+      <video
+        className="absolute inset-0 w-full h-full object-cover scale-105"
+        autoPlay
+        loop
+        muted
+        playsInline
+        poster={heroBg}
+      >
+        <source
+          src={`${process.env.PUBLIC_URL}/assets/ssc-video.mp4`}
+          type="video/mp4"
+        />
+      </video>
 
       {/* Rich Editorial Scrim */}
       <div className="absolute inset-0 bg-gradient-to-br from-navy/95 via-crimson/80 to-navy/95" />
