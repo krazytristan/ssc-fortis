@@ -1,7 +1,9 @@
 import { MotionConfig } from "framer-motion";
+import { HashRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import FloatingBooklet from "./components/FloatingBooklet";
+import FloatingDock from "./components/FloatingDock";
 import MembershipFee from "./components/MembershipFee";
 import About from "./components/About";
 import Announcements from "./components/Announcements";
@@ -9,27 +11,23 @@ import Events from "./components/Events";
 import Officers from "./components/Officers";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import FloatingDock from "./components/FloatingDock";
+import AdminPage from "./pages/AdminPage";
 
 /* ✅ GLOBAL */
 import CookieConsent from "./components/CookieConsent";
 
-function App() {
+function PublicHome() {
   return (
-    <MotionConfig
-      reducedMotion="user"
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      className="
+        relative
+        min-h-screen w-full
+        font-sans text-gray-900
+        bg-ivory
+        overflow-x-hidden
+        print:bg-white
+      "
     >
-      <div
-        className="
-          relative
-          min-h-screen w-full
-          font-sans text-gray-900
-          bg-ivory
-          overflow-x-hidden
-          print:bg-white
-        "
-      >
       {/* 🔐 COOKIE CONSENT (TOP LAYER) */}
       <CookieConsent />
 
@@ -78,7 +76,23 @@ function App() {
 
       {/* 🦶 FOOTER */}
       <Footer />
-      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<PublicHome />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="*" element={<PublicHome />} />
+        </Routes>
+      </HashRouter>
     </MotionConfig>
   );
 }

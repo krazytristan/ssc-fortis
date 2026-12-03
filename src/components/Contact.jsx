@@ -82,9 +82,9 @@ export default function Contact() {
             transition={{ duration: 0.3 }}
             onClick={() => setOpen(true)}
             className="
-              fixed bottom-6 right-6 z-40
+              fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40
               bg-yellow text-crimson border border-gold/40
-              p-4 rounded-full shadow-editorial
+              p-3.5 sm:p-4 rounded-full shadow-editorial
               hover:bg-crimson hover:text-yellow
               transition transform hover:scale-110
             "

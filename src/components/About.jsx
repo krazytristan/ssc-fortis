@@ -107,7 +107,7 @@ function CountUp({ value }) {
   }, [isInView, value]);
 
   return (
-    <span ref={ref} className="font-display text-4xl md:text-5xl font-extrabold text-crimson">
+    <span ref={ref} className="font-display text-2xl sm:text-4xl md:text-5xl font-extrabold text-crimson">
       {count}+
     </span>
   );
@@ -141,7 +141,7 @@ export default function About() {
         {/* BENTO ROW 1: STATS + MISSION/VISION/VALUES */}
         <div className="grid lg:grid-cols-12 gap-6">
           {/* STATS COLUMN */}
-          <div className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-4">
+          <div className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2.5 sm:gap-4">
             {stats.map((s, i) => (
               <motion.div
                 key={i}
@@ -149,10 +149,10 @@ export default function About() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ delay: i * 0.08 }}
-                className="bg-white border border-navy/10 p-5 sm:p-6 rounded-3xl shadow-card flex flex-col justify-center items-center lg:items-start text-center lg:text-left"
+                className="bg-white border border-navy/10 p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl shadow-card flex flex-col justify-center items-center lg:items-start text-center lg:text-left"
               >
                 <CountUp value={s.value} />
-                <p className="mt-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="mt-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 leading-tight">
                   {s.label}
                 </p>
               </motion.div>
@@ -202,7 +202,7 @@ export default function About() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {coreOfficers.map((o, i) => (
               <motion.div
                 key={i}

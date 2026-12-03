@@ -155,10 +155,10 @@ export default function MembershipFee({ user }) {
     <>
       {/* PAID BADGE */}
       {paid && (
-        <div className="fixed bottom-6 left-6 z-40
+        <div className="fixed bottom-20 left-4 sm:bottom-6 sm:left-6 z-40
                         bg-emerald-600 text-white
-                        px-5 py-3 rounded-full
-                        flex items-center gap-2 shadow-editorial font-semibold text-sm">
+                        px-4 py-2.5 rounded-full
+                        flex items-center gap-2 shadow-editorial font-semibold text-xs sm:text-sm">
           <FaIdBadge /> Paid Member
         </div>
       )}
@@ -171,7 +171,7 @@ export default function MembershipFee({ user }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 bg-navy/75 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-navy/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
             onClick={() => setOpen(false)}
           >
             <motion.div
@@ -180,10 +180,10 @@ export default function MembershipFee({ user }) {
               exit={{ scale: 0.94, y: 16, opacity: 0 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg max-h-[90vh] bg-ivory text-navy rounded-3xl shadow-editorial border border-gold/30 flex flex-col overflow-hidden"
+              className="w-full max-w-lg max-h-[88vh] bg-ivory text-navy rounded-3xl shadow-editorial border border-gold/30 flex flex-col overflow-hidden"
             >
               {/* HEADER */}
-              <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-6 py-5 flex justify-between items-center border-b border-gold/25">
+              <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-4 sm:px-6 py-4 sm:py-5 flex justify-between items-center border-b border-gold/25">
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.2em] text-yellow/80 font-semibold">
                     Student Privileges
@@ -219,7 +219,7 @@ export default function MembershipFee({ user }) {
               </div>
 
               {/* CONTENT WITH SMOOTH SLIDE TRANSITION */}
-              <div className="flex-1 p-6 overflow-y-auto text-center overflow-x-hidden">
+              <div className="flex-1 p-4 sm:p-6 overflow-y-auto text-center overflow-x-hidden">
                 <AnimatePresence mode="wait" custom={direction}>
                   <motion.div
                     key={page}
@@ -295,25 +295,25 @@ export default function MembershipFee({ user }) {
               </div>
 
               {/* FOOTER NAV */}
-              <div className="bg-white/80 border-t border-navy/10 px-6 py-4 flex justify-between items-center">
+              <div className="bg-white/80 border-t border-navy/10 px-4 sm:px-6 py-3.5 sm:py-4 flex justify-between items-center gap-2">
                 <button
                   onClick={prevPage}
                   disabled={page === 0}
-                  className="inline-flex items-center gap-2 bg-navy/10 hover:bg-navy/20 text-navy px-4 py-2 rounded-full text-sm font-semibold disabled:opacity-40 transition"
+                  className="inline-flex items-center gap-1.5 bg-navy/10 hover:bg-navy/20 text-navy px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold disabled:opacity-40 transition shrink-0"
                 >
-                  <FaArrowLeft className="text-xs" /> Back
+                  <FaArrowLeft className="text-[11px]" /> Back
                 </button>
 
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Step {page + 1} of {pages.length}
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                  Step {page + 1} / {pages.length}
                 </span>
 
                 <button
                   onClick={nextPage}
                   disabled={page === pages.length - 1}
-                  className="inline-flex items-center gap-2 bg-crimson hover:bg-navy text-yellow px-4 py-2 rounded-full text-sm font-semibold disabled:opacity-40 transition"
+                  className="inline-flex items-center gap-1.5 bg-crimson hover:bg-navy text-yellow px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold disabled:opacity-40 transition shrink-0"
                 >
-                  Next <FaArrowRight className="text-xs" />
+                  Next <FaArrowRight className="text-[11px]" />
                 </button>
               </div>
             </motion.div>

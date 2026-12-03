@@ -8,8 +8,10 @@ import {
   FaGlobe,
   FaArrowUp,
   FaTimes,
+  FaUserShield,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -51,7 +53,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="relative bg-navy text-ivory border-t border-gold/25 pt-16 pb-24">
+      <footer className="relative bg-navy text-ivory border-t border-gold/25 pt-16 pb-28 sm:pb-24">
         <div className="max-w-7xl mx-auto px-6 grid gap-12 md:grid-cols-4">
           {/* BRAND */}
           <div className="space-y-4 text-center md:text-left">
@@ -194,6 +196,15 @@ export default function Footer() {
             >
               <FaGlobe /> {lang === "en" ? "Filipino" : "English"}
             </button>
+
+            <div className="pt-2">
+              <Link
+                to="/admin"
+                className="inline-flex items-center justify-center md:justify-start gap-2 text-xs font-semibold text-ivory/65 hover:text-yellow transition"
+              >
+                <FaUserShield className="text-yellow/80" /> Admin Portal
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -209,7 +220,7 @@ export default function Footer() {
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             aria-label="Back to top"
-            className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-yellow text-crimson border border-gold/40 hover:bg-crimson hover:text-yellow shadow-editorial flex items-center justify-center transition"
+            className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-yellow text-crimson border border-gold/40 hover:bg-crimson hover:text-yellow shadow-editorial flex items-center justify-center transition"
           >
             <FaArrowUp />
           </button>

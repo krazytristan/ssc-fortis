@@ -162,28 +162,28 @@ export default function FloatingBooklet() {
                 "
               >
                 {/* HEADER */}
-                <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-6 py-4 flex justify-between items-center border-b border-gold/25">
-                  <div className="flex flex-col">
-                    <span className="text-[11px] font-bold tracking-[0.2em] text-yellow">
-                      SUPREME STUDENT COUNCIL – FORTIS
+                <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-4 sm:px-6 py-3.5 sm:py-4 flex justify-between items-center gap-2 border-b border-gold/25">
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] text-yellow truncate">
+                      SSC – FORTIS
                     </span>
                     <span className="text-[10px] text-ivory/70 tracking-wider">
                       {stage.toUpperCase()}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2 shrink-0">
                     {stage !== "cover" && (
                       <button
                         onClick={() => setStage("cover")}
-                        className="bg-white/10 hover:bg-white/20 text-ivory px-4 py-1.5 rounded-full text-xs font-semibold transition"
+                        className="bg-white/10 hover:bg-white/20 text-ivory px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition"
                       >
                         Back
                       </button>
                     )}
                     <button
                       onClick={exportPDF}
-                      className="bg-yellow hover:bg-ivory text-crimson px-4 py-1.5 rounded-full text-xs font-bold transition"
+                      className="bg-yellow hover:bg-ivory text-crimson px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition"
                     >
                       PDF
                     </button>
@@ -275,14 +275,14 @@ function CoverPage({ onClick }) {
       }}
     >
       <div className="absolute inset-0 bg-gradient-to-b from-navy/75 via-crimson/60 to-navy/85" />
-      <div className="relative z-10 bg-navy/75 backdrop-blur-md border border-gold/40 p-10 rounded-3xl text-ivory text-center max-w-xl mx-4 shadow-editorial">
-        <p className="text-xs uppercase tracking-[0.25em] text-yellow font-bold mb-3">
+      <div className="relative z-10 bg-navy/75 backdrop-blur-md border border-gold/40 p-6 sm:p-10 rounded-3xl text-ivory text-center max-w-xl mx-4 shadow-editorial">
+        <p className="text-[11px] sm:text-xs uppercase tracking-[0.25em] text-yellow font-bold mb-3">
           Digital Publication
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-yellow">
+        <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-yellow">
           {coverPage.title}
         </h1>
-        <p className="text-lg sm:text-xl mt-4 text-ivory/90">
+        <p className="text-base sm:text-xl mt-3 sm:mt-4 text-ivory/90">
           {coverPage.subtitle}
         </p>
         <p className="tracking-[0.2em] uppercase mt-4 text-xs text-yellow/80 font-semibold">
@@ -302,8 +302,8 @@ function CoverPage({ onClick }) {
 
 function TableOfContents({ items, onSelect }) {
   return (
-    <div className="p-8 overflow-y-auto h-full bg-ivory">
-      <h2 className="font-display text-3xl font-extrabold text-navy mb-2">
+    <div className="p-4 sm:p-8 overflow-y-auto h-full bg-ivory">
+      <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-navy mb-2">
         Table of Contents
       </h2>
       <div className="w-12 h-1 bg-gold rounded-full mb-8" />

@@ -120,10 +120,10 @@ export default function Officers() {
               <div
                 key={`${member.name}-${i}`}
                 className="
-                  flex-shrink-0 w-64
+                  flex-shrink-0 w-56 sm:w-64
                   bg-white/10 backdrop-blur-md
                   border border-gold/30
-                  p-6 rounded-3xl
+                  p-5 sm:p-6 rounded-3xl
                   shadow-card hover:border-yellow hover:bg-white/15
                   transition-all duration-300
                   text-center relative overflow-hidden
