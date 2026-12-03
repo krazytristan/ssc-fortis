@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { FaArrowRight, FaChevronDown, FaAward, FaUsers, FaCalendarCheck } from "react-icons/fa";
-import sscVideo from "../assets/ssc-video.mp4";
+import heroBg from "../assets/hero-bg.jpg";
 
 const pillars = [
   { label: "Empowering Student Leaders", icon: <FaAward /> },
@@ -14,17 +14,15 @@ export default function Hero() {
       id="hero"
       className="relative min-h-screen flex items-center text-ivory overflow-hidden pt-28 pb-24"
     >
-      {/* Background Video */}
-      <video
-        className="absolute inset-0 w-full h-full object-cover scale-105"
-        autoPlay
-        loop
-        muted
-        playsInline
-      >
-        <source src={sscVideo} type="video/mp4" />
-        Your browser does not support the video tag.
-      </video>
+      {/* Background Image (tracked in git for Vercel builds) */}
+      <motion.img
+        src={heroBg}
+        alt="Supreme Student Council Campus"
+        className="absolute inset-0 w-full h-full object-cover"
+        initial={{ scale: 1.08 }}
+        animate={{ scale: 1.02 }}
+        transition={{ duration: 12, ease: "easeOut" }}
+      />
 
       {/* Rich Editorial Scrim */}
       <div className="absolute inset-0 bg-gradient-to-br from-navy/95 via-crimson/80 to-navy/95" />
