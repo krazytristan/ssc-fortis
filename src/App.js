@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import FloatingBooklet from "./components/FloatingBooklet";
@@ -14,16 +15,20 @@ import CookieConsent from "./components/CookieConsent";
 
 function App() {
   return (
-    <div
-      className="
-        relative
-        min-h-screen w-full
-        font-sans text-gray-900
-        bg-white
-        overflow-x-hidden
-        print:bg-white
-      "
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
     >
+      <div
+        className="
+          relative
+          min-h-screen w-full
+          font-sans text-gray-900
+          bg-ivory
+          overflow-x-hidden
+          print:bg-white
+        "
+      >
       {/* 🔐 COOKIE CONSENT (TOP LAYER) */}
       <CookieConsent />
 
@@ -71,7 +76,8 @@ function App() {
 
       {/* 🦶 FOOTER */}
       <Footer />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 

@@ -125,39 +125,62 @@ export default function FloatingBooklet() {
   ============================================================ */
   return (
     <>
-      {/* FLOATING BUTTON */}
-      {!open &&
-        !document.body.classList.contains("modal-open") && (
-          <button
-            onClick={() => setOpen(true)}
-            className="
-              fixed left-0 top-1/3 z-50
-              bg-maroon/90 text-yellow
-              px-4 py-3 rounded-r-full shadow-xl
-              flex items-center gap-2
-            "
-          >
-            <FaBookOpen />
-            <span className="hidden md:inline">
-              Accomplishment Report
-            </span>
-          </button>
-        )}
+      {/* FLOATING DOCK BUTTON */}
+      <AnimatePresence>
+        {!open &&
+          !document.body.classList.contains("modal-open") && (
+            <motion.button
+              initial={{ x: -24, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -24, opacity: 0 }}
+              whileHover={{ x: 4 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 320, damping: 24 }}
+              onClick={() => setOpen(true)}
+              aria-label="Open Accomplishment Report"
+              className="
+                fixed left-0 top-[40%] z-40
+                group flex items-center gap-3
+                bg-crimson/95 backdrop-blur-xl text-ivory
+                border border-l-0 border-gold/40
+                pl-3 pr-3.5 md:pr-4 py-2.5 rounded-r-2xl shadow-editorial
+                hover:border-yellow transition-colors duration-300
+              "
+            >
+              <span className="w-8 h-8 rounded-xl bg-yellow text-crimson flex items-center justify-center text-sm shadow-sm group-hover:scale-105 transition-transform duration-300">
+                <FaBookOpen />
+              </span>
+              <div className="hidden md:flex flex-col text-left leading-tight">
+                <span className="text-xs font-bold tracking-wide text-ivory">
+                  Accomplishments
+                </span>
+                <span className="text-[10px] text-yellow/90 font-semibold">
+                  AY 2025–2026
+                </span>
+              </div>
+            </motion.button>
+          )}
+      </AnimatePresence>
 
       {/* MODAL */}
       <AnimatePresence>
         {open && (
           <>
-            <div
-              className="fixed inset-0 bg-black/60 z-40"
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 bg-navy/75 backdrop-blur-sm z-40"
               onClick={() => setOpen(false)}
             />
 
             <motion.div
               className="fixed inset-0 z-50 flex items-center justify-center px-2 sm:px-4"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0, scale: 0.95, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 14 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setOpen(false)}
             >
               <div
@@ -208,26 +231,55 @@ export default function FloatingBooklet() {
 
                 {/* CONTENT */}
                 <div className="flex-1 min-h-0 overflow-hidden">
-                  {stage === "cover" && (
-                    <CoverPage onClick={() => setStage("toc")} />
-                  )}
-
-                  {stage === "toc" && (
-                    <TableOfContents
-                      items={SSC_ACCOMPLISHMENTS}
-                      onSelect={(i) => {
-                        setIndex(i);
-                        setStage("detail");
-                      }}
-                    />
-                  )}
-
-                  {stage === "detail" &&
-                    SSC_ACCOMPLISHMENTS[index] && (
-                      <DetailMagazine
-                        data={SSC_ACCOMPLISHMENTS[index]}
-                      />
+                  <AnimatePresence mode="wait">
+                    {stage === "cover" && (
+                      <motion.div
+                        key="cover"
+                        className="h-full"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                      >
+                        <CoverPage onClick={() => setStage("toc")} />
+                      </motion.div>
                     )}
+
+                    {stage === "toc" && (
+                      <motion.div
+                        key="toc"
+                        className="h-full"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -12 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <TableOfContents
+                          items={SSC_ACCOMPLISHMENTS}
+                          onSelect={(i) => {
+                            setIndex(i);
+                            setStage("detail");
+                          }}
+                        />
+                      </motion.div>
+                    )}
+
+                    {stage === "detail" &&
+                      SSC_ACCOMPLISHMENTS[index] && (
+                        <motion.div
+                          key={`detail-${index}`}
+                          className="h-full"
+                          initial={{ opacity: 0, x: 18 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -18 }}
+                          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <DetailMagazine
+                            data={SSC_ACCOMPLISHMENTS[index]}
+                          />
+                        </motion.div>
+                      )}
+                  </AnimatePresence>
                 </div>
               </div>
             </motion.div>
@@ -359,11 +411,11 @@ function DetailMagazine({ data }) {
   };
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col bg-ivory">
       {/* PROGRESS BAR */}
-      <div className="h-1 bg-gray-200">
+      <div className="h-1.5 bg-navy/10">
         <div
-          className="h-full bg-maroon"
+          className="h-full bg-crimson transition-all duration-300 ease-out"
           style={{
             width: `${((page + 1) / pages.length) * 100}%`,
           }}
@@ -372,114 +424,145 @@ function DetailMagazine({ data }) {
 
       {/* CONTENT */}
       <div className="flex-1 p-6 overflow-y-auto overscroll-contain">
-        {/* ARTICLE */}
-        {pages[page] === "article" && (
-          <article className="max-w-3xl mx-auto space-y-6 text-gray-800 leading-relaxed">
-            <h2 className="text-4xl font-extrabold text-maroon">
-              {data.title}
-            </h2>
+        <AnimatePresence mode="wait">
+          {/* ARTICLE */}
+          {pages[page] === "article" && (
+            <motion.article
+              key="article"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-3xl mx-auto space-y-6 text-slate-700 leading-relaxed"
+            >
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-crimson">
+                {data.title}
+              </h2>
 
-            <p className="text-lg italic text-gray-600">
-              {data.subtitle}
-            </p>
+              <p className="text-lg italic text-slate-500">
+                {data.subtitle}
+              </p>
 
-            {images[0] && (
-              <img
-                src={images[0]}
-                alt={data.title}
-                className="w-full max-h-[65vh] object-cover rounded-none"
-              />
-            )}
-
-            <p>{data.text}</p>
-
-            <p>
-              This accomplishment represents a significant milestone
-              in the continuous efforts of the Supreme Student Council
-              to foster leadership, inclusivity, and active engagement
-              among the student body.
-            </p>
-
-            <p>
-              Through careful planning, consultation with advisers,
-              and coordination with various committees, the council
-              ensured that the initiative was aligned with both
-              institutional goals and student interests.
-            </p>
-
-            <p>
-              The execution phase showcased strong collaboration,
-              adaptability, and commitment from student leaders and
-              volunteers alike.
-            </p>
-
-            <p>
-              Ultimately, this initiative stands as a testament to the
-              council’s dedication to service and responsibility.
-            </p>
-          </article>
-        )}
-
-        {/* GALLERY */}
-        {pages[page] === "gallery" && images.length > 0 && (
-          <div
-            className="h-full flex flex-col items-center justify-center gap-4 select-none"
-            onTouchStart={onImageStart}
-            onTouchMove={onImageMove}
-            onTouchEnd={onImageEnd}
-          >
-            <img
-              src={images[imgIndex]}
-              alt={`Gallery ${imgIndex + 1}`}
-              className="w-full max-h-[75vh] object-contain rounded-none transition"
-            />
-
-            <div className="flex gap-2">
-              {images.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setImgIndex(i)}
-                  className={`h-2 w-2 rounded-full ${
-                    i === imgIndex
-                      ? "bg-maroon"
-                      : "bg-gray-300"
-                  }`}
+              {images[0] && (
+                <img
+                  src={images[0]}
+                  alt={data.title}
+                  className="w-full max-h-[65vh] object-cover rounded-2xl shadow-card"
                 />
-              ))}
-            </div>
-          </div>
-        )}
+              )}
 
-        {/* CREDITS */}
-        {pages[page] === "credits" && (
-          <div className="text-center text-sm text-gray-600 mt-24 space-y-1">
-            <p className="font-semibold">
-              Supreme Student Council – FORTIS
-            </p>
-            <p>Academic Year 2025–2026</p>
-            <p className="italic">
-              Leadership • Service • Excellence
-            </p>
-          </div>
-        )}
+              <p>{data.text}</p>
+
+              <p>
+                This accomplishment represents a significant milestone
+                in the continuous efforts of the Supreme Student Council
+                to foster leadership, inclusivity, and active engagement
+                among the student body.
+              </p>
+
+              <p>
+                Through careful planning, consultation with advisers,
+                and coordination with various committees, the council
+                ensured that the initiative was aligned with both
+                institutional goals and student interests.
+              </p>
+
+              <p>
+                The execution phase showcased strong collaboration,
+                adaptability, and commitment from student leaders and
+                volunteers alike.
+              </p>
+
+              <p>
+                Ultimately, this initiative stands as a testament to the
+                council’s dedication to service and responsibility.
+              </p>
+            </motion.article>
+          )}
+
+          {/* GALLERY */}
+          {pages[page] === "gallery" && images.length > 0 && (
+            <motion.div
+              key="gallery"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full flex flex-col items-center justify-center gap-4 select-none"
+              onTouchStart={onImageStart}
+              onTouchMove={onImageMove}
+              onTouchEnd={onImageEnd}
+            >
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={imgIndex}
+                  src={images[imgIndex]}
+                  alt={`Gallery ${imgIndex + 1}`}
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.22 }}
+                  className="w-full max-h-[72vh] object-contain rounded-2xl shadow-card"
+                />
+              </AnimatePresence>
+
+              <div className="flex gap-2">
+                {images.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setImgIndex(i)}
+                    aria-label={`View image ${i + 1}`}
+                    className={`h-2.5 rounded-full transition-all duration-300 ${
+                      i === imgIndex
+                        ? "w-7 bg-crimson"
+                        : "w-2.5 bg-navy/20 hover:bg-navy/40"
+                    }`}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* CREDITS */}
+          {pages[page] === "credits" && (
+            <motion.div
+              key="credits"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="text-center text-sm text-slate-600 mt-24 space-y-2"
+            >
+              <p className="font-display text-xl font-bold text-crimson">
+                Supreme Student Council – FORTIS
+              </p>
+              <p className="font-medium">Academic Year 2025–2026</p>
+              <p className="italic text-slate-500">
+                Leadership • Service • Excellence
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* PAGE NAV */}
-      <div className="p-4 flex justify-between border-t">
+      <div className="px-6 py-4 flex justify-between items-center bg-white/80 border-t border-navy/10">
         <button
           disabled={page === 0}
           onClick={() => setPage((p) => p - 1)}
+          className="bg-navy/10 hover:bg-navy/20 text-navy px-4 py-2 rounded-full text-xs font-bold disabled:opacity-40 transition"
         >
           ◀ Previous
         </button>
 
-        <span className="text-xs">
+        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
           Page {page + 1} of {pages.length}
         </span>
 
         <button
           disabled={page === pages.length - 1}
           onClick={() => setPage((p) => p + 1)}
+          className="bg-crimson hover:bg-navy text-yellow px-4 py-2 rounded-full text-xs font-bold disabled:opacity-40 transition"
         >
           Next ▶
         </button>

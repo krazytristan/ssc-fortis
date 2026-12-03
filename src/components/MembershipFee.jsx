@@ -38,17 +38,39 @@ const pages = [
   },
 ];
 
+const slideVariants = {
+  enter: (dir) => ({
+    x: dir >= 0 ? 28 : -28,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: (dir) => ({
+    x: dir >= 0 ? -28 : 28,
+    opacity: 0,
+    transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
+
 export default function MembershipFee({ user }) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [paid, setPaid] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
 
-  const nextPage = () =>
+  const nextPage = () => {
+    setDirection(1);
     setPage((p) => Math.min(p + 1, pages.length - 1));
-  const prevPage = () =>
+  };
+  const prevPage = () => {
+    setDirection(-1);
     setPage((p) => Math.max(p - 1, 0));
+  };
 
   /* ===============================
      KEYBOARD (DESKTOP)
@@ -121,28 +143,47 @@ export default function MembershipFee({ user }) {
 
   return (
     <>
-      {/* FLOATING BUTTON */}
-      {!open && (
-        <button
-          onClick={() => {
-            setOpen(true);
-            setPage(0);
-          }}
-          className="fixed left-0 top-1/4 z-40
-                     flex items-center gap-2.5
-                     bg-crimson/95 backdrop-blur-md text-yellow
-                     border border-l-0 border-gold/40
-                     px-4 py-3 rounded-r-full shadow-editorial
-                     font-bold text-sm hover:pl-5 transition-all"
-        >
-          <FaIdBadge className="text-lg" />
-          <span className="hidden md:inline tracking-wide">Membership</span>
-        </button>
-      )}
+      {/* FLOATING DOCK BUTTON */}
+      <AnimatePresence>
+        {!open && (
+          <motion.button
+            initial={{ x: -24, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: -24, opacity: 0 }}
+            whileHover={{ x: 4 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 320, damping: 24 }}
+            onClick={() => {
+              setDirection(1);
+              setOpen(true);
+              setPage(0);
+            }}
+            aria-label="Open SSC Membership"
+            className="fixed left-0 top-[26%] z-40
+                       group flex items-center gap-3
+                       bg-navy/92 backdrop-blur-xl text-ivory
+                       border border-l-0 border-gold/40
+                       pl-3 pr-3.5 md:pr-4 py-2.5 rounded-r-2xl shadow-editorial
+                       hover:border-yellow transition-colors duration-300"
+          >
+            <span className="w-8 h-8 rounded-xl bg-yellow text-crimson flex items-center justify-center text-sm shadow-sm group-hover:scale-105 transition-transform duration-300">
+              <FaIdBadge />
+            </span>
+            <div className="hidden md:flex flex-col text-left leading-tight">
+              <span className="text-xs font-bold tracking-wide text-ivory">
+                Membership
+              </span>
+              <span className="text-[10px] text-yellow/90 font-semibold">
+                ₱100 / Trimester
+              </span>
+            </div>
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* PAID BADGE */}
       {paid && (
-        <div className="fixed bottom-6 right-6 z-50
+        <div className="fixed bottom-6 left-6 z-40
                         bg-emerald-600 text-white
                         px-5 py-3 rounded-full
                         flex items-center gap-2 shadow-editorial font-semibold text-sm">
@@ -157,13 +198,15 @@ export default function MembershipFee({ user }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
             className="fixed inset-0 z-50 bg-navy/75 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => setOpen(false)}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
+              initial={{ scale: 0.94, y: 16, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.94, y: 16, opacity: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-lg max-h-[90vh] bg-ivory text-navy rounded-3xl shadow-editorial border border-gold/30 flex flex-col overflow-hidden"
             >
@@ -191,78 +234,92 @@ export default function MembershipFee({ user }) {
                 {pages.map((_, idx) => (
                   <button
                     key={idx}
-                    onClick={() => setPage(idx)}
+                    onClick={() => {
+                      setDirection(idx > page ? 1 : -1);
+                      setPage(idx);
+                    }}
                     aria-label={`Step ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all ${
-                      page === idx ? "w-8 bg-crimson" : "w-2 bg-navy/20"
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      page === idx ? "w-8 bg-crimson" : "w-2 bg-navy/20 hover:bg-navy/40"
                     }`}
                   />
                 ))}
               </div>
 
-              {/* CONTENT */}
-              <div className="flex-1 p-6 overflow-y-auto text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-crimson/10 text-crimson flex items-center justify-center text-3xl">
-                  {pages[page].icon}
-                </div>
+              {/* CONTENT WITH SMOOTH SLIDE TRANSITION */}
+              <div className="flex-1 p-6 overflow-y-auto text-center overflow-x-hidden">
+                <AnimatePresence mode="wait" custom={direction}>
+                  <motion.div
+                    key={page}
+                    custom={direction}
+                    variants={slideVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-crimson/10 text-crimson flex items-center justify-center text-3xl">
+                      {pages[page].icon}
+                    </div>
 
-                <h3 className="font-display text-2xl font-bold text-navy">
-                  {pages[page].title}
-                </h3>
+                    <h3 className="font-display text-2xl font-bold text-navy">
+                      {pages[page].title}
+                    </h3>
 
-                <p className="mt-2 text-slate-600 text-sm leading-relaxed max-w-sm mx-auto">
-                  {pages[page].text}
-                </p>
-
-                {pages[page].payment && !paid && (
-                  <div className="mt-6 bg-white p-5 rounded-2xl border border-navy/10 shadow-sm">
-                    <img
-                      src={gcashQR}
-                      alt="GCash QR"
-                      className="w-44 mx-auto mb-4 rounded-xl border border-slate-200"
-                    />
-
-                    <p className="text-sm text-slate-700 leading-relaxed">
-                      Account Name:{" "}
-                      <b className="text-navy">Kathryne Anne G. Sapon</b>
-                      <br />
-                      <span className="text-xs text-slate-500">(SSC Treasurer)</span>
-                      <br />
-                      <b className="text-crimson text-base">0908-655-8661</b>
-                      <br />
-                      <span className="inline-block mt-2 px-3 py-1 rounded-full bg-ivory border border-gold/40 text-xs font-semibold text-navy">
-                        Amount: ₱100.00 (Per Trimester)
-                      </span>
+                    <p className="mt-2 text-slate-600 text-sm leading-relaxed max-w-sm mx-auto">
+                      {pages[page].text}
                     </p>
 
-                    <label className="block mt-5 cursor-pointer">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        disabled={!user}
-                        onChange={handleUpload}
-                      />
-                      <div className="bg-crimson hover:bg-navy text-yellow py-3 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-                        <FaUpload />
-                        {!user
-                          ? "Login to Upload Payment Proof"
-                          : uploading
-                          ? "Uploading..."
-                          : "Upload Payment Proof"}
+                    {pages[page].payment && !paid && (
+                      <div className="mt-6 bg-white p-5 rounded-2xl border border-navy/10 shadow-sm">
+                        <img
+                          src={gcashQR}
+                          alt="GCash QR"
+                          className="w-44 mx-auto mb-4 rounded-xl border border-slate-200"
+                        />
+
+                        <p className="text-sm text-slate-700 leading-relaxed">
+                          Account Name:{" "}
+                          <b className="text-navy">Kathryne Anne G. Sapon</b>
+                          <br />
+                          <span className="text-xs text-slate-500">(SSC Treasurer)</span>
+                          <br />
+                          <b className="text-crimson text-base">0908-655-8661</b>
+                          <br />
+                          <span className="inline-block mt-2 px-3 py-1 rounded-full bg-ivory border border-gold/40 text-xs font-semibold text-navy">
+                            Amount: ₱100.00 (Per Trimester)
+                          </span>
+                        </p>
+
+                        <label className="block mt-5 cursor-pointer">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={!user}
+                            onChange={handleUpload}
+                          />
+                          <div className="bg-crimson hover:bg-navy text-yellow py-3 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                            <FaUpload />
+                            {!user
+                              ? "Login to Upload Payment Proof"
+                              : uploading
+                              ? "Uploading..."
+                              : "Upload Payment Proof"}
+                          </div>
+                        </label>
                       </div>
-                    </label>
-                  </div>
-                )}
+                    )}
 
-                {paid && (
-                  <div className="mt-6 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
-                    <FaCheckCircle className="text-4xl mx-auto" />
-                    <p className="font-bold mt-2">
-                      Membership Activated
-                    </p>
-                  </div>
-                )}
+                    {paid && (
+                      <div className="mt-6 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
+                        <FaCheckCircle className="text-4xl mx-auto" />
+                        <p className="font-bold mt-2">
+                          Membership Activated
+                        </p>
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               {/* FOOTER NAV */}

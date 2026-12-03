@@ -6,9 +6,16 @@
    GLOBAL BEHAVIOR
 ============================================================ */
 
-/* Smooth scrolling */
+/* Smooth scrolling & typography rendering */
 html {
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overscroll-behavior-y: contain;
 }
 
 ::selection {
