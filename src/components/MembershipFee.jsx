@@ -72,6 +72,16 @@ export default function MembershipFee({ user }) {
     setPage((p) => Math.max(p - 1, 0));
   };
 
+  useEffect(() => {
+    const onOpen = () => {
+      setDirection(1);
+      setOpen(true);
+      setPage(0);
+    };
+    window.addEventListener("open-membership", onOpen);
+    return () => window.removeEventListener("open-membership", onOpen);
+  }, []);
+
   /* ===============================
      KEYBOARD (DESKTOP)
   ================================ */
@@ -143,44 +153,6 @@ export default function MembershipFee({ user }) {
 
   return (
     <>
-      {/* FLOATING DOCK BUTTON */}
-      <AnimatePresence>
-        {!open && (
-          <motion.button
-            initial={{ x: -24, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: -24, opacity: 0 }}
-            whileHover={{ x: 4 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 320, damping: 24 }}
-            onClick={() => {
-              setDirection(1);
-              setOpen(true);
-              setPage(0);
-            }}
-            aria-label="Open SSC Membership"
-            className="fixed left-0 top-[26%] z-40
-                       group flex items-center gap-3
-                       bg-navy/92 backdrop-blur-xl text-ivory
-                       border border-l-0 border-gold/40
-                       pl-3 pr-3.5 md:pr-4 py-2.5 rounded-r-2xl shadow-editorial
-                       hover:border-yellow transition-colors duration-300"
-          >
-            <span className="w-8 h-8 rounded-xl bg-yellow text-crimson flex items-center justify-center text-sm shadow-sm group-hover:scale-105 transition-transform duration-300">
-              <FaIdBadge />
-            </span>
-            <div className="hidden md:flex flex-col text-left leading-tight">
-              <span className="text-xs font-bold tracking-wide text-ivory">
-                Membership
-              </span>
-              <span className="text-[10px] text-yellow/90 font-semibold">
-                ₱100 / Trimester
-              </span>
-            </div>
-          </motion.button>
-        )}
-      </AnimatePresence>
-
       {/* PAID BADGE */}
       {paid && (
         <div className="fixed bottom-6 left-6 z-40

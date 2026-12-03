@@ -43,15 +43,15 @@ function Countdown({ targetDate }) {
     return () => clearInterval(interval);
   }, [targetDate]);
 
-  const box =
-    "flex flex-col items-center bg-navy text-yellow px-3.5 py-2.5 rounded-xl w-16 shadow-sm border border-gold/25";
-
   return (
-    <div className="flex gap-3 mt-5 flex-wrap">
+    <div className="grid grid-cols-4 gap-2.5 sm:gap-3 mt-6 max-w-xs">
       {Object.entries(time).map(([k, v]) => (
-        <div key={k} className={box}>
-          <span className="text-xl font-extrabold">{v}</span>
-          <span className="text-[10px] uppercase tracking-wider text-ivory/70">
+        <div
+          key={k}
+          className="flex flex-col items-center bg-navy text-yellow py-3 rounded-2xl shadow-sm border border-gold/25"
+        >
+          <span className="font-display text-2xl font-extrabold">{v}</span>
+          <span className="text-[10px] uppercase tracking-widest text-ivory/70">
             {k}
           </span>
         </div>
@@ -79,22 +79,24 @@ function SSCNews() {
   ];
 
   return (
-    <div>
-      <div className="flex items-center gap-2.5 text-xl font-display font-bold text-ivory mb-4">
+    <div className="bg-white/5 backdrop-blur-md border border-gold/20 rounded-3xl p-6 sm:p-7">
+      <div className="flex items-center gap-2.5 text-xl font-display font-bold text-ivory mb-5">
         <FaComments className="text-yellow" />
         SSC News
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-5">
+      <div className="grid sm:grid-cols-2 gap-4">
         {news.map((item, i) => (
           <div
             key={i}
-            className="bg-white/5 backdrop-blur-md p-6 rounded-2xl shadow-card border border-gold/20 hover:border-gold/50 transition"
+            className="bg-navy/50 p-5 rounded-2xl border border-white/10 hover:border-gold/40 transition"
           >
-            <p className="text-xs font-semibold uppercase tracking-wider text-yellow/80 mb-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-yellow/80 mb-1.5">
               {item.date}
             </p>
-            <h4 className="font-bold text-lg text-ivory">{item.title}</h4>
+            <h4 className="font-display font-bold text-lg text-ivory">
+              {item.title}
+            </h4>
             <p className="text-sm text-ivory/80 mt-2 leading-relaxed">
               {item.desc}
             </p>
@@ -118,13 +120,13 @@ function EventGallery() {
   ];
 
   return (
-    <div>
-      <div className="flex items-center gap-2.5 text-xl font-display font-bold text-ivory mb-4">
+    <div className="bg-white/5 backdrop-blur-md border border-gold/20 rounded-3xl p-6 sm:p-7">
+      <div className="flex items-center gap-2.5 text-xl font-display font-bold text-ivory mb-5">
         <FaCamera className="text-yellow" />
         Event Gallery
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         {images.map((img, i) => (
           <div
             key={i}
@@ -133,7 +135,7 @@ function EventGallery() {
             <img
               src={img}
               alt="event"
-              className="object-cover w-full h-40 group-hover:scale-105 transition duration-300"
+              className="object-cover w-full h-36 group-hover:scale-105 transition duration-300"
             />
           </div>
         ))}
@@ -154,7 +156,7 @@ function LiveAnnouncements() {
   ];
 
   return (
-    <div className="bg-white/5 backdrop-blur-md border border-gold/25 rounded-2xl p-6 shadow-card">
+    <div className="bg-white/5 backdrop-blur-md border border-gold/25 rounded-3xl p-6 shadow-card">
       <div className="flex items-center gap-2.5 text-lg font-display font-bold text-yellow mb-3">
         <FaBell />
         Live Announcements
@@ -196,11 +198,11 @@ export default function Announcements() {
           backgroundPosition: "center",
         }}
       >
-        {/* Editorial Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-navy/92 via-crimson/85 to-navy/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy/95 via-crimson/85 to-navy/95" />
 
-        <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="text-center mb-14">
+        <div className="relative z-10 max-w-7xl mx-auto space-y-10">
+          {/* HEADER */}
+          <div className="text-center">
             <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-yellow/90 mb-3">
               Campus Updates
             </span>
@@ -210,80 +212,90 @@ export default function Announcements() {
             <div className="w-16 h-1 bg-yellow mx-auto rounded-full mt-4" />
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* LEFT */}
-            <div className="lg:col-span-2 space-y-10">
-              {/* FEATURED EVENT */}
-              <motion.div
-                className="bg-ivory text-navy p-7 rounded-3xl shadow-editorial border border-gold/40"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-              >
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-crimson text-yellow px-3.5 py-1 rounded-full mb-3">
+          {/* TOP BENTO ROW: FEATURED + SIDEBAR */}
+          <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+            {/* FEATURED EVENT */}
+            <motion.div
+              className="lg:col-span-7 bg-ivory text-navy p-8 rounded-3xl shadow-editorial border border-gold/40 flex flex-col justify-between"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+            >
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-crimson text-yellow px-3.5 py-1 rounded-full mb-4">
                   <FaStar className="text-[10px]" /> Featured Event
                 </div>
 
-                <h3 className="font-display text-2xl md:text-3xl font-extrabold text-navy">
+                <h3 className="font-display text-3xl md:text-4xl font-extrabold text-navy">
                   Educational Tour 2026
                 </h3>
 
-                <p className="font-semibold text-crimson text-sm mt-1">
+                <p className="font-semibold text-crimson text-sm mt-1.5">
                   March 12, 2026
                 </p>
 
                 <Countdown targetDate="2026-03-12T04:30:00" />
-
-                <p className="text-sm text-slate-600 mt-5 leading-relaxed">
-                  Students will visit PAGASA, BSP Money Museum,
-                  Mall of Asia and Enchanted Kingdom.
-                </p>
-              </motion.div>
-
-              <SSCNews />
-
-              <EventGallery />
-            </div>
-
-            {/* RIGHT PANEL */}
-            <div className="space-y-6">
-              {/* CALENDAR */}
-              <div className="bg-white/5 backdrop-blur-md border border-gold/25 rounded-2xl p-6 shadow-card">
-                <div className="flex items-center gap-2.5 font-display font-bold text-lg text-yellow mb-3">
-                  <FaCalendarAlt />
-                  Collegiate Calendar – Term 2563
-                </div>
-                <p className="text-xs text-ivory/75 mb-4">
-                  View or download the official term academic schedule.
-                </p>
-
-                <button
-                  onClick={() => setOpenCalendar(true)}
-                  className="bg-yellow hover:bg-ivory text-crimson px-5 py-2.5 rounded-full font-bold text-sm transition shadow-sm"
-                >
-                  View Calendar
-                </button>
               </div>
 
+              <p className="text-sm sm:text-base text-slate-600 mt-6 pt-5 border-t border-navy/10 leading-relaxed">
+                Students will visit PAGASA, BSP Money Museum,
+                Mall of Asia and Enchanted Kingdom.
+              </p>
+            </motion.div>
+
+            {/* RIGHT STACK */}
+            <div className="lg:col-span-5 flex flex-col justify-between gap-5">
               <LiveAnnouncements />
 
-              {/* FEEDBACK */}
-              <div className="bg-white/5 backdrop-blur-md border border-gold/25 rounded-2xl p-6 shadow-card">
-                <div className="flex items-center gap-2.5 mb-2 text-lg text-yellow">
-                  <FaComments />
-                  <h3 className="font-display font-bold">Website Feedback</h3>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-4">
+                {/* CALENDAR */}
+                <div className="bg-white/5 backdrop-blur-md border border-gold/25 rounded-3xl p-5 shadow-card flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 font-display font-bold text-base text-yellow mb-2">
+                      <FaCalendarAlt />
+                      Term 2563 Calendar
+                    </div>
+                    <p className="text-xs text-ivory/75 mb-4">
+                      Official collegiate schedule PDF.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setOpenCalendar(true)}
+                    className="w-full bg-yellow hover:bg-ivory text-crimson px-4 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider transition"
+                  >
+                    View Calendar
+                  </button>
                 </div>
-                <p className="text-xs text-ivory/75 mb-4">
-                  Share suggestions to help us improve the SSC portal.
-                </p>
 
-                <button
-                  onClick={() => setOpenFeedback(true)}
-                  className="bg-yellow hover:bg-ivory text-crimson px-5 py-2.5 rounded-full font-bold text-sm transition shadow-sm"
-                >
-                  Give Feedback
-                </button>
+                {/* FEEDBACK */}
+                <div className="bg-white/5 backdrop-blur-md border border-gold/25 rounded-3xl p-5 shadow-card flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 font-display font-bold text-base text-yellow mb-2">
+                      <FaComments />
+                      Website Feedback
+                    </div>
+                    <p className="text-xs text-ivory/75 mb-4">
+                      Help us improve the SSC portal.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setOpenFeedback(true)}
+                    className="w-full bg-yellow hover:bg-ivory text-crimson px-4 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider transition"
+                  >
+                    Give Feedback
+                  </button>
+                </div>
               </div>
+            </div>
+          </div>
+
+          {/* BOTTOM BENTO ROW: NEWS + GALLERY */}
+          <div className="grid lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-6">
+              <SSCNews />
+            </div>
+            <div className="lg:col-span-6">
+              <EventGallery />
             </div>
           </div>
         </div>

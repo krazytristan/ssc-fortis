@@ -63,93 +63,90 @@ export default function Events() {
     >
       <div className="max-w-7xl mx-auto">
         {/* HEADER */}
-        <div className="text-center mb-14">
-          <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-crimson mb-3">
-            Programs & Initiatives
-          </span>
-          <h2 className="font-display text-4xl md:text-5xl font-extrabold text-navy">
-            Upcoming SSC Events
-          </h2>
-          <div className="w-16 h-1 bg-gold mx-auto rounded-full mt-4" />
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div>
+            <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-crimson mb-2">
+              Programs & Initiatives
+            </span>
+            <h2 className="font-display text-4xl md:text-5xl font-extrabold text-navy">
+              Upcoming SSC Events
+            </h2>
+          </div>
+
+          <button
+            onClick={() => setShowMore((prev) => !prev)}
+            className="
+              self-start md:self-auto inline-flex items-center gap-2.5
+              bg-crimson hover:bg-navy text-yellow
+              px-6 py-3 rounded-full
+              font-bold text-xs uppercase tracking-wider
+              shadow-card transition-all duration-300
+            "
+          >
+            {showMore ? (
+              <>
+                See Less Events <FaArrowUp className="text-[11px]" />
+              </>
+            ) : (
+              <>
+                See All {events.length} Events <FaArrowDown className="text-[11px]" />
+              </>
+            )}
+          </button>
         </div>
 
-        {/* EVENTS GRID */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-7">
+        {/* NUMBERED EDITORIAL GRID */}
+        <div className="grid md:grid-cols-2 gap-6">
           {visibleEvents.map((event, i) => {
             const isOngoing = event.date === "Ongoing";
+            const num = String(i + 1).padStart(2, "0");
             return (
               <motion.div
                 key={`${event.title}-${i}`}
                 className="
                   bg-white text-navy p-7 rounded-3xl
                   border border-navy/10
-                  shadow-card hover:shadow-editorial hover:border-gold/50
-                  hover:-translate-y-1.5 transition-all duration-300
+                  shadow-card hover:shadow-editorial hover:border-gold/60
+                  hover:-translate-y-1 transition-all duration-300
                   flex flex-col justify-between
                 "
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: i * 0.08 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: i * 0.06 }}
               >
                 <div>
-                  {/* DATE */}
-                  <div className="flex items-center gap-2 mb-4 text-crimson">
-                    <FaCalendarAlt className="text-sm" />
-                    <p className="text-xs font-bold uppercase tracking-wider">
-                      {event.date}
-                    </p>
+                  <div className="flex items-center justify-between gap-4 mb-5">
+                    <span className="font-display text-3xl font-extrabold text-gold/80">
+                      {num}
+                    </span>
+                    <span
+                      className={`px-3.5 py-1 rounded-full text-xs font-bold tracking-wide ${
+                        isOngoing
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-crimson/10 text-crimson border border-crimson/20"
+                      }`}
+                    >
+                      {isOngoing ? "● Active Program" : "🚧 Coming Soon"}
+                    </span>
                   </div>
 
-                  {/* TITLE */}
-                  <h3 className="font-display text-xl font-bold text-navy mb-3">
+                  <h3 className="font-display text-2xl font-bold text-navy mb-2">
                     {event.title}
                   </h3>
 
-                  {/* DESCRIPTION */}
                   <p className="text-sm text-slate-600 leading-relaxed">
                     {event.description}
                   </p>
                 </div>
 
-                {/* STATUS */}
-                <div
-                  className={`mt-6 self-start px-4 py-1.5 rounded-full text-xs font-bold tracking-wide ${
-                    isOngoing
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-crimson/10 text-crimson border border-crimson/20"
-                  }`}
-                >
-                  {isOngoing ? "● Active Program" : "🚧 Coming Soon"}
+                <div className="mt-6 pt-4 border-t border-navy/10 flex items-center gap-2 text-crimson text-xs font-bold uppercase tracking-wider">
+                  <FaCalendarAlt />
+                  <span>{event.date}</span>
                 </div>
               </motion.div>
             );
           })}
-        </div>
-
-        {/* SEE MORE BUTTON */}
-        <div className="mt-14 text-center">
-          <button
-            onClick={() => setShowMore((prev) => !prev)}
-            className="
-              inline-flex items-center gap-2.5
-              bg-crimson hover:bg-navy text-yellow
-              px-8 py-3.5 rounded-full
-              font-bold text-sm tracking-wide
-              shadow-card hover:shadow-editorial
-              transition-all duration-300
-            "
-          >
-            {showMore ? (
-              <>
-                See Less Events <FaArrowUp className="text-xs" />
-              </>
-            ) : (
-              <>
-                See More Events <FaArrowDown className="text-xs" />
-              </>
-            )}
-          </button>
         </div>
       </div>
     </section>

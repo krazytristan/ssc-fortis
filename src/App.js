@@ -9,6 +9,7 @@ import Events from "./components/Events";
 import Officers from "./components/Officers";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import FloatingDock from "./components/FloatingDock";
 
 /* ✅ GLOBAL */
 import CookieConsent from "./components/CookieConsent";
@@ -71,8 +72,9 @@ function App() {
         </section>
       </main>
 
-      {/* 📘 FLOATING ACCOMPLISHMENT BOOK (GLOBAL OVERLAY) */}
+      {/* 📘 FLOATING ACCOMPLISHMENT BOOK & DOCK (GLOBAL OVERLAY) */}
       <FloatingBooklet />
+      <FloatingDock />
 
       {/* 🦶 FOOTER */}
       <Footer />

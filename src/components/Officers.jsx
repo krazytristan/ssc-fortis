@@ -74,11 +74,9 @@ export default function Officers() {
         backgroundPosition: "center",
       }}
     >
-      {/* EDITORIAL OVERLAY */}
-      <div className="absolute inset-0 bg-gradient-to-b from-navy/92 via-navy/85 to-crimson/90 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-navy/95 via-navy/88 to-crimson/90 backdrop-blur-[2px]" />
 
-      {/* CONTENT */}
-      <div className="relative z-10">
+      <div className="relative z-10 max-w-7xl mx-auto">
         <div className="text-center mb-14">
           <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-yellow/90 mb-3">
             Student Leadership
@@ -87,9 +85,12 @@ export default function Officers() {
             SSC Officers
           </h2>
           <div className="w-16 h-1 bg-yellow mx-auto rounded-full mt-4" />
+          <p className="text-xs text-ivory/65 mt-3">
+            Drag or hover to pause the council roster
+          </p>
         </div>
 
-        <div ref={containerRef} className="overflow-hidden">
+        <div ref={containerRef} className="overflow-hidden rounded-3xl">
           <motion.div
             ref={trackRef}
             className="flex space-x-6 cursor-grab active:cursor-grabbing touch-pan-x py-2"
@@ -119,16 +120,15 @@ export default function Officers() {
               <div
                 key={`${member.name}-${i}`}
                 className="
-                  flex-shrink-0 w-60
+                  flex-shrink-0 w-64
                   bg-white/10 backdrop-blur-md
                   border border-gold/30
-                  p-5 rounded-3xl
+                  p-6 rounded-3xl
                   shadow-card hover:border-yellow hover:bg-white/15
                   transition-all duration-300
                   text-center relative overflow-hidden
                 "
               >
-                {/* PHOTO */}
                 <div className="w-28 h-28 mx-auto rounded-full overflow-hidden border-2 border-yellow mb-4 shadow-md">
                   <img
                     src={member.photo}
@@ -137,25 +137,21 @@ export default function Officers() {
                   />
                 </div>
 
-                {/* NAME */}
                 <h3 className="font-display text-base font-bold text-ivory leading-snug mb-1.5">
                   {member.name}
                 </h3>
 
-                {/* ROLE */}
                 <span className="inline-block bg-yellow text-crimson font-bold px-3 py-1 rounded-full text-[11px] mb-4">
                   {member.role}
                 </span>
 
-                {/* SOCIAL ICONS */}
                 <div className="flex justify-center space-x-4 text-ivory/60">
                   <FaFacebookF size={13} className="hover:text-yellow transition" />
                   <FaInstagram size={13} className="hover:text-yellow transition" />
                   <FaTwitter size={13} className="hover:text-yellow transition" />
                 </div>
 
-                {/* TYPE BADGE */}
-                <div className="absolute top-3 right-3 bg-crimson/90 border border-gold/30 text-yellow px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                <div className="absolute top-3.5 right-3.5 bg-crimson/90 border border-gold/30 text-yellow px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
                   {member.type}
                 </div>
               </div>

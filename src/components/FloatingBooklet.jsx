@@ -13,7 +13,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import jsPDF from "jspdf";
-import { FaBookOpen } from "react-icons/fa";
 
 import { SSC_ACCOMPLISHMENTS } from "./sscData";
 
@@ -37,6 +36,12 @@ export default function FloatingBooklet() {
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState("cover");
   const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener("open-booklet", onOpen);
+    return () => window.removeEventListener("open-booklet", onOpen);
+  }, []);
 
   /* ============================================================
      MOBILE VIEWPORT HEIGHT FIX
@@ -125,43 +130,6 @@ export default function FloatingBooklet() {
   ============================================================ */
   return (
     <>
-      {/* FLOATING DOCK BUTTON */}
-      <AnimatePresence>
-        {!open &&
-          !document.body.classList.contains("modal-open") && (
-            <motion.button
-              initial={{ x: -24, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: -24, opacity: 0 }}
-              whileHover={{ x: 4 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 320, damping: 24 }}
-              onClick={() => setOpen(true)}
-              aria-label="Open Accomplishment Report"
-              className="
-                fixed left-0 top-[40%] z-40
-                group flex items-center gap-3
-                bg-crimson/95 backdrop-blur-xl text-ivory
-                border border-l-0 border-gold/40
-                pl-3 pr-3.5 md:pr-4 py-2.5 rounded-r-2xl shadow-editorial
-                hover:border-yellow transition-colors duration-300
-              "
-            >
-              <span className="w-8 h-8 rounded-xl bg-yellow text-crimson flex items-center justify-center text-sm shadow-sm group-hover:scale-105 transition-transform duration-300">
-                <FaBookOpen />
-              </span>
-              <div className="hidden md:flex flex-col text-left leading-tight">
-                <span className="text-xs font-bold tracking-wide text-ivory">
-                  Accomplishments
-                </span>
-                <span className="text-[10px] text-yellow/90 font-semibold">
-                  AY 2025–2026
-                </span>
-              </div>
-            </motion.button>
-          )}
-      </AnimatePresence>
-
       {/* MODAL */}
       <AnimatePresence>
         {open && (

@@ -12,19 +12,19 @@ const aboutCards = [
     title: "Our Mission",
     desc: "To empower students through leadership opportunities, community service, and collaborative initiatives that inspire growth and responsibility.",
     icon: "🎯",
-    color: "from-crimson to-navy",
+    accent: "from-crimson to-navy",
   },
   {
     title: "Our Vision",
     desc: "To build a vibrant, inclusive, and student-driven campus community where everyone is encouraged to learn, contribute, and excel.",
     icon: "🌟",
-    color: "from-navy to-crimson",
+    accent: "from-navy to-crimson",
   },
   {
     title: "Our Values",
     desc: "Excellence, Teamwork, Integrity, Creativity, and Service — the core principles that guide SSC-FORTIS in everything we do.",
     icon: "💡",
-    color: "from-crimson via-navy to-crimson",
+    accent: "from-crimson via-navy to-crimson",
   },
 ];
 
@@ -107,39 +107,9 @@ function CountUp({ value }) {
   }, [isInView, value]);
 
   return (
-    <span ref={ref} className="font-display text-3xl md:text-4xl font-extrabold text-crimson">
+    <span ref={ref} className="font-display text-4xl md:text-5xl font-extrabold text-crimson">
       {count}+
     </span>
-  );
-}
-
-/* ================= VERTICAL CAROUSEL ================= */
-
-function VerticalCarousel({ items }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: false });
-
-  return (
-    <div ref={ref} className="relative overflow-hidden h-[360px] rounded-3xl">
-      <motion.div
-        className="flex flex-col gap-5"
-        animate={inView ? { y: ["0%", "-50%"] } : {}}
-        transition={{ duration: 22, ease: "linear", repeat: Infinity }}
-      >
-        {[...items, ...items].map((card, i) => (
-          <div
-            key={i}
-            className={`bg-gradient-to-br ${card.color} text-ivory p-6 rounded-2xl shadow-card border border-gold/25`}
-          >
-            <div className="text-2xl mb-2">{card.icon}</div>
-            <h3 className="font-display text-lg font-bold text-yellow mb-1.5">
-              {card.title}
-            </h3>
-            <p className="text-sm text-ivory/90 leading-relaxed">{card.desc}</p>
-          </div>
-        ))}
-      </motion.div>
-    </div>
   );
 }
 
@@ -148,125 +118,172 @@ function VerticalCarousel({ items }) {
 export default function About() {
   return (
     <section id="about" className="bg-ivory py-24 px-4 sm:px-6 text-navy">
-      <motion.div
-        className="max-w-4xl mx-auto text-center mb-16"
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-crimson mb-3">
-          Who We Are
-        </span>
-        <h2 className="font-display text-4xl md:text-5xl font-extrabold text-navy mb-4">
-          About SSC–FORTIS
-        </h2>
-        <div className="w-16 h-1 bg-gold mx-auto rounded-full mb-5" />
-        <p className="text-base md:text-lg max-w-2xl mx-auto text-slate-600 leading-relaxed">
-          Developing leaders, empowering students, and creating meaningful impact across the campus community.
-        </p>
-      </motion.div>
+      <div className="max-w-7xl mx-auto space-y-16">
+        {/* SECTION HEADER */}
+        <motion.div
+          className="max-w-3xl mx-auto text-center"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+        >
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.24em] text-crimson mb-3">
+            Who We Are
+          </span>
+          <h2 className="font-display text-4xl md:text-5xl font-extrabold text-navy mb-4">
+            About SSC–FORTIS
+          </h2>
+          <div className="w-16 h-1 bg-gold mx-auto rounded-full mb-5" />
+          <p className="text-base md:text-lg text-slate-600 leading-relaxed">
+            Developing leaders, empowering students, and creating meaningful impact across the campus community.
+          </p>
+        </motion.div>
 
-      <div className="max-w-7xl mx-auto grid gap-14 lg:grid-cols-2">
-        {/* LEFT */}
-        <div className="space-y-12">
-          <div className="grid sm:grid-cols-3 gap-5">
+        {/* BENTO ROW 1: STATS + MISSION/VISION/VALUES */}
+        <div className="grid lg:grid-cols-12 gap-6">
+          {/* STATS COLUMN */}
+          <div className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-4">
             {stats.map((s, i) => (
-              <div
+              <motion.div
                 key={i}
-                className="bg-white border border-navy/10 p-6 rounded-2xl text-center shadow-card hover:-translate-y-1 transition"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: i * 0.08 }}
+                className="bg-white border border-navy/10 p-5 sm:p-6 rounded-3xl shadow-card flex flex-col justify-center items-center lg:items-start text-center lg:text-left"
               >
                 <CountUp value={s.value} />
-                <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="mt-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                   {s.label}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
 
-          <div>
-            <h3 className="font-display text-2xl font-bold text-navy mb-6 flex items-center gap-2.5">
-              <span>👥</span> Core Officers
-            </h3>
-            <div className="grid grid-cols-2 gap-5">
-              {coreOfficers.map((o, i) => (
-                <div
-                  key={i}
-                  className="bg-white border border-navy/10 p-5 rounded-2xl text-center shadow-card hover:border-gold/60 hover:-translate-y-1 transition"
-                >
-                  <img
-                    src={o.photo}
-                    alt={o.name}
-                    className="w-20 h-20 mx-auto rounded-full border-2 border-gold mb-3 object-cover shadow-sm"
-                  />
-                  <h4 className="font-bold text-sm text-navy">{o.name}</h4>
-                  <p className="text-xs text-crimson font-semibold mt-0.5">{o.role}</p>
+          {/* MISSION VISION VALUES BENTO */}
+          <div className="lg:col-span-8 grid sm:grid-cols-3 gap-5">
+            {aboutCards.map((card, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: i * 0.1 }}
+                className={`bg-gradient-to-br ${card.accent} text-ivory p-7 rounded-3xl shadow-editorial border border-gold/25 flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300`}
+              >
+                <div>
+                  <span className="w-12 h-12 rounded-2xl bg-white/10 border border-gold/30 flex items-center justify-center text-2xl mb-5">
+                    {card.icon}
+                  </span>
+                  <h3 className="font-display text-xl font-bold text-yellow mb-3">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-ivory/90 leading-relaxed">
+                    {card.desc}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="font-display text-2xl font-bold text-navy mb-6 flex items-center gap-2.5">
-              <span>🏆</span> Achievements
-            </h3>
-            <div className="grid gap-3">
-              {achievements.map((a, i) => (
-                <div
-                  key={i}
-                  className="bg-white border border-navy/10 border-l-4 border-l-crimson px-5 py-4 rounded-xl text-sm font-medium text-slate-700 shadow-sm"
-                >
-                  {a}
+                <div className="mt-6 pt-4 border-t border-white/15 text-[11px] uppercase tracking-[0.18em] text-yellow/80 font-semibold">
+                  SSC–FORTIS Pillar
                 </div>
-              ))}
-            </div>
+              </motion.div>
+            ))}
           </div>
         </div>
 
-        {/* RIGHT */}
-        <div className="space-y-12">
-          <div>
-            <h3 className="font-display text-2xl font-bold text-navy mb-6">
-              🎯 Mission • Vision • Values
-            </h3>
-            <VerticalCarousel items={aboutCards} />
+        {/* CORE OFFICERS SHOWCASE */}
+        <div>
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-crimson">
+                Executive Board
+              </span>
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-navy mt-1">
+                Core Officers
+              </h3>
+            </div>
           </div>
 
-          {/* COMMITTEES */}
-          <div>
-            <h3 className="font-display text-2xl font-bold text-navy mb-6">
-              🧑‍🤝‍🧑 Committees
-            </h3>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+            {coreOfficers.map((o, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: i * 0.08 }}
+                className="bg-white border border-navy/10 p-6 rounded-3xl text-center shadow-card hover:shadow-editorial hover:border-gold/60 hover:-translate-y-1 transition-all duration-300"
+              >
+                <img
+                  src={o.photo}
+                  alt={o.name}
+                  className="w-24 h-24 mx-auto rounded-full border-2 border-gold mb-4 object-cover shadow-sm"
+                />
+                <h4 className="font-display font-bold text-base text-navy leading-snug">
+                  {o.name}
+                </h4>
+                <span className="inline-block mt-2 px-3 py-1 rounded-full bg-crimson/10 text-crimson text-xs font-bold">
+                  {o.role}
+                </span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
 
-            <div className="grid sm:grid-cols-2 gap-6">
+        {/* COMMITTEES & ACHIEVEMENTS BENTO */}
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* COMMITTEES */}
+          <div className="lg:col-span-8">
+            <h3 className="font-display text-2xl font-bold text-navy mb-6">
+              Standing Committees
+            </h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {committees.map((c, i) => (
                 <div
                   key={i}
                   className="bg-white border border-navy/10 rounded-2xl p-5 shadow-card"
                 >
-                  <h4 className="text-sm font-bold uppercase tracking-wider mb-4 text-crimson">
+                  <h4 className="text-xs font-bold uppercase tracking-wider mb-4 text-crimson">
                     {c.name}
                   </h4>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-3">
                     {c.members.map((m, idx) => (
                       <div
                         key={idx}
-                        className="bg-ivory border border-navy/10 p-3 rounded-xl text-center"
+                        className="flex items-center gap-3 bg-ivory border border-navy/10 p-2.5 rounded-xl"
                       >
                         <img
                           src={m.photo}
                           alt={m.name}
-                          className="w-14 h-14 mx-auto rounded-full border-2 border-gold mb-2 object-cover"
+                          className="w-11 h-11 rounded-full border border-gold object-cover shrink-0"
                         />
-                        <p className="text-xs font-bold text-navy leading-tight">
-                          {m.name}
-                        </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          {m.role}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-navy leading-tight truncate">
+                            {m.name}
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                            {m.role}
+                          </p>
+                        </div>
                       </div>
                     ))}
                   </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ACHIEVEMENTS */}
+          <div className="lg:col-span-4">
+            <h3 className="font-display text-2xl font-bold text-navy mb-6">
+              Key Achievements
+            </h3>
+            <div className="grid gap-3.5">
+              {achievements.map((a, i) => (
+                <div
+                  key={i}
+                  className="bg-white border border-navy/10 border-l-4 border-l-crimson px-5 py-4 rounded-2xl text-sm font-medium text-slate-700 shadow-sm hover:shadow-card transition"
+                >
+                  {a}
                 </div>
               ))}
             </div>

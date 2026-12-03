@@ -5,11 +5,8 @@ import ByLaws from "./ByLaws";
 
 /* ================= CONFIG ================= */
 
-const PRINTING_FORM_URL =
-  "https://forms.gle/bN2V1zq2mmv7SzRW9";
-
-const PROJECT_ACE_EMAIL =
-  "sscfortis@gmail.com";
+const PRINTING_FORM_URL = "https://forms.gle/bN2V1zq2mmv7SzRW9";
+const PROJECT_ACE_EMAIL = "sscfortis@gmail.com";
 
 const links = [
   { label: "Home", id: "home" },
@@ -44,7 +41,7 @@ function StudentServices({ isOpen, onClose }) {
             initial={{ scale: 0.94, opacity: 0, x: "-50%", y: "-50%" }}
             animate={{ scale: 1, opacity: 1, x: "-50%", y: "-50%" }}
             exit={{ scale: 0.94, opacity: 0, x: "-50%", y: "-50%" }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-6 py-5 flex justify-between items-center border-b border-gold/25">
               <div>
@@ -82,13 +79,7 @@ function StudentServices({ isOpen, onClose }) {
 
                 <a
                   href={`mailto:${PROJECT_ACE_EMAIL}?subject=Project ACE Concern`}
-                  className="
-                    inline-flex items-center gap-2
-                    bg-crimson text-yellow
-                    px-5 py-2.5 rounded-full
-                    font-semibold text-sm
-                    hover:bg-navy transition shadow-sm
-                  "
+                  className="inline-flex items-center gap-2 bg-crimson text-yellow px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-navy transition shadow-sm"
                 >
                   <FaEnvelope className="text-xs" /> Email SSC Officers
                 </a>
@@ -112,13 +103,7 @@ function StudentServices({ isOpen, onClose }) {
                   href={PRINTING_FORM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="
-                    inline-flex items-center gap-2
-                    bg-navy text-yellow
-                    px-5 py-2.5 rounded-full
-                    font-semibold text-sm
-                    hover:bg-crimson transition shadow-sm
-                  "
+                  className="inline-flex items-center gap-2 bg-navy text-yellow px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-crimson transition shadow-sm"
                 >
                   <FaPrint className="text-xs" /> Upload Documents for Printing
                 </a>
@@ -128,11 +113,7 @@ function StudentServices({ isOpen, onClose }) {
             <div className="px-6 py-4 bg-white/70 border-t border-navy/10 flex justify-end">
               <button
                 onClick={onClose}
-                className="
-                  bg-navy/10 hover:bg-navy/20 text-navy
-                  px-5 py-2 rounded-full
-                  font-semibold text-sm transition
-                "
+                className="bg-navy/10 hover:bg-navy/20 text-navy px-5 py-2 rounded-full font-semibold text-sm transition"
               >
                 Close
               </button>
@@ -149,11 +130,13 @@ function StudentServices({ isOpen, onClose }) {
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
+  const [scrolled, setScrolled] = useState(false);
   const [pdfOpen, setPdfOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
+      setScrolled(window.scrollY > 30);
       const scrollPos = window.scrollY + 140;
 
       if (window.scrollY < 100) {
@@ -178,7 +161,7 @@ export default function Navbar() {
       if (open) setOpen(false);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [open]);
 
@@ -189,135 +172,131 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 w-full z-40 bg-navy/90 backdrop-blur-xl border-b border-gold/20 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center h-20">
-          <button onClick={goHome} className="flex items-center gap-3.5 group text-left">
-            <div className="w-11 h-11 rounded-full bg-white/10 border border-gold/40 p-1.5 flex items-center justify-center group-hover:scale-105 transition">
-              <img
-                src={`${process.env.PUBLIC_URL}/assets/ssc-logo.png`}
-                alt="SSC Logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="leading-tight">
-              <div className="text-xs sm:text-sm md:text-base font-extrabold tracking-[0.16em] text-yellow">
-                SUPREME STUDENT COUNCIL
+      <header className="fixed top-0 left-0 w-full z-40 px-3 sm:px-6 pt-3 transition-all duration-300 pointer-events-none">
+        <nav
+          className={`pointer-events-auto max-w-7xl mx-auto rounded-2xl transition-all duration-300 border ${
+            scrolled
+              ? "bg-navy/95 backdrop-blur-2xl border-gold/30 shadow-editorial"
+              : "bg-navy/75 backdrop-blur-xl border-white/15 shadow-lg"
+          }`}
+        >
+          <div className="px-4 sm:px-6 flex justify-between items-center h-16 sm:h-[72px]">
+            <button onClick={goHome} className="flex items-center gap-3 group text-left">
+              <div className="w-10 h-10 rounded-xl bg-white/10 border border-gold/40 p-1.5 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <img
+                  src={`${process.env.PUBLIC_URL}/assets/ssc-logo.png`}
+                  alt="SSC Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <div className="text-[10px] sm:text-[11px] text-ivory/75 leading-snug">
-                Federation of Organized Representative
-                <span className="hidden sm:inline"> • </span>
-                <br className="sm:hidden" />
-                Transformative Institutional Service
+              <div className="leading-tight">
+                <div className="text-xs sm:text-sm font-extrabold tracking-[0.16em] text-yellow">
+                  SUPREME STUDENT COUNCIL
+                </div>
+                <div className="text-[10px] text-ivory/70 hidden sm:block">
+                  Federation of Organized Representative • Transformative Institutional Service
+                </div>
               </div>
-            </div>
-          </button>
-
-          {/* DESKTOP LINKS */}
-          <div className="hidden lg:flex items-center gap-7 font-semibold text-sm">
-            {links.map((link) =>
-              link.id === "home" ? (
-                <button
-                  key={link.id}
-                  onClick={goHome}
-                  className={`relative py-1.5 transition ${
-                    active === "home"
-                      ? "text-yellow after:absolute after:w-full after:h-0.5 after:bg-yellow after:-bottom-0.5 after:left-0 after:rounded-full"
-                      : "text-ivory/80 hover:text-yellow"
-                  }`}
-                >
-                  {link.label}
-                </button>
-              ) : (
-                <a
-                  key={link.id}
-                  href={`#${link.id}`}
-                  className={`relative py-1.5 transition ${
-                    active === link.id
-                      ? "text-yellow after:absolute after:w-full after:h-0.5 after:bg-yellow after:-bottom-0.5 after:left-0 after:rounded-full"
-                      : "text-ivory/80 hover:text-yellow"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              )
-            )}
-
-            <button
-              onClick={() => setServicesOpen(true)}
-              className="text-ivory/80 hover:text-yellow transition"
-            >
-              Student Services
             </button>
 
+            {/* DESKTOP LINKS */}
+            <div className="hidden lg:flex items-center gap-1.5 font-semibold text-xs">
+              {links.map((link) => {
+                const isActive = active === link.id;
+                const cls = `px-3.5 py-2 rounded-full transition-all duration-200 ${
+                  isActive
+                    ? "bg-white/15 text-yellow"
+                    : "text-ivory/80 hover:text-yellow hover:bg-white/5"
+                }`;
+                return link.id === "home" ? (
+                  <button key={link.id} onClick={goHome} className={cls}>
+                    {link.label}
+                  </button>
+                ) : (
+                  <a key={link.id} href={`#${link.id}`} className={cls}>
+                    {link.label}
+                  </a>
+                );
+              })}
+
+              <button
+                onClick={() => setServicesOpen(true)}
+                className="px-3.5 py-2 rounded-full text-ivory/80 hover:text-yellow hover:bg-white/5 transition-all"
+              >
+                Student Services
+              </button>
+
+              <button
+                onClick={() => setPdfOpen(true)}
+                className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow text-crimson font-bold text-xs uppercase tracking-wider hover:bg-ivory transition shadow-sm"
+              >
+                <FaBook className="text-[11px]" /> By-Laws
+              </button>
+            </div>
+
+            {/* MOBILE + TABLET */}
             <button
-              onClick={() => setPdfOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow text-crimson font-bold text-xs uppercase tracking-wider hover:bg-ivory transition shadow-sm"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle Menu"
+              className="lg:hidden w-10 h-10 rounded-xl bg-white/10 text-yellow flex items-center justify-center text-base hover:bg-white/15 transition"
             >
-              <FaBook className="text-[11px]" /> By-Laws
+              {open ? <FaTimes /> : <FaBars />}
             </button>
           </div>
 
-          {/* MOBILE + TABLET */}
-          <button
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle Menu"
-            className="lg:hidden w-10 h-10 rounded-xl bg-white/10 text-yellow flex items-center justify-center text-lg hover:bg-white/15 transition"
-          >
-            {open ? <FaTimes /> : <FaBars />}
-          </button>
-        </div>
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="lg:hidden border-t border-white/10 overflow-hidden"
+              >
+                <div className="flex flex-col px-4 py-4 space-y-1.5">
+                  {links.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.id === "home" ? "#" : `#${link.id}`}
+                      onClick={() => {
+                        setOpen(false);
+                        if (link.id === "home") goHome();
+                      }}
+                      className={`px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+                        active === link.id
+                          ? "bg-crimson/85 text-yellow"
+                          : "text-ivory/85 hover:bg-white/10"
+                      }`}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
 
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden bg-navy/95 backdrop-blur-xl border-t border-gold/15 overflow-hidden"
-            >
-              <div className="flex flex-col px-6 py-4 space-y-2">
-                {links.map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.id === "home" ? "#" : `#${link.id}`}
+                  <button
                     onClick={() => {
+                      setServicesOpen(true);
                       setOpen(false);
-                      if (link.id === "home") goHome();
                     }}
-                    className={`px-4 py-2.5 rounded-xl font-medium transition ${
-                      active === link.id
-                        ? "bg-crimson/80 text-yellow"
-                        : "text-ivory/85 hover:bg-white/10"
-                    }`}
+                    className="px-4 py-2.5 rounded-xl text-sm text-ivory/85 hover:bg-white/10 text-left font-medium transition"
                   >
-                    {link.label}
-                  </a>
-                ))}
+                    Student Services
+                  </button>
 
-                <button
-                  onClick={() => {
-                    setServicesOpen(true);
-                    setOpen(false);
-                  }}
-                  className="px-4 py-2.5 rounded-xl text-ivory/85 hover:bg-white/10 text-left font-medium transition"
-                >
-                  Student Services
-                </button>
-
-                <button
-                  onClick={() => {
-                    setPdfOpen(true);
-                    setOpen(false);
-                  }}
-                  className="px-4 py-2.5 rounded-xl bg-yellow text-crimson font-bold text-left transition"
-                >
-                  By-Laws
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+                  <button
+                    onClick={() => {
+                      setPdfOpen(true);
+                      setOpen(false);
+                    }}
+                    className="mt-1 px-4 py-2.5 rounded-xl bg-yellow text-crimson text-sm font-bold text-left transition"
+                  >
+                    By-Laws
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </nav>
+      </header>
 
       <ByLaws isOpen={pdfOpen} onClose={() => setPdfOpen(false)} />
       <StudentServices

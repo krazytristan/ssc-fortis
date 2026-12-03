@@ -17,7 +17,7 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-1/2 md:-translate-x-1/2 z-[999]
+    <div className="fixed bottom-20 left-4 right-4 md:left-1/2 md:-translate-x-1/2 z-[999]
                     bg-navy/95 backdrop-blur-xl border border-gold/30 text-ivory
                     p-5 rounded-2xl shadow-editorial max-w-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-start gap-3">

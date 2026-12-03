@@ -51,7 +51,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="relative bg-navy text-ivory border-t border-gold/25 pt-16 pb-10">
+      <footer className="relative bg-navy text-ivory border-t border-gold/25 pt-16 pb-24">
         <div className="max-w-7xl mx-auto px-6 grid gap-12 md:grid-cols-4">
           {/* BRAND */}
           <div className="space-y-4 text-center md:text-left">
