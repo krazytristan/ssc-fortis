@@ -1,27 +1,27 @@
 import { useState } from "react";
 import {
-  FaPlus,
-  FaTrash,
-  FaEdit,
-  FaSave,
-  FaCheck,
-  FaBan,
-  FaFilePdf,
-  FaBuilding,
-  FaProjectDiagram,
-  FaWallet,
-  FaClipboardCheck,
-  FaShieldAlt,
-  FaHistory,
-  FaImages,
-} from "react-icons/fa";
-import { RBAC_ROLES } from "../../utils/adminStore";
-
-const cardCls = "bg-white border border-slate-200/90 rounded-2xl shadow-sm";
-const inputCls =
-  "w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon transition";
-const primaryBtnCls =
-  "w-full bg-maroon hover:bg-crimson text-white font-semibold py-2.5 rounded-xl text-[13px] flex items-center justify-center gap-2 transition";
+  Plus,
+  Trash2,
+  Pencil,
+  Save,
+  Check,
+  Ban,
+  FileText,
+  Building2,
+  FolderKanban,
+  Wallet,
+  ClipboardCheck,
+  History,
+  Images,
+} from "lucide-react";
+import {
+  ADMIN_CARD,
+  ADMIN_INPUT,
+  ADMIN_TEXTAREA,
+  ADMIN_BTN_PRIMARY,
+  Pagination,
+  UserManagementModule,
+} from "./AdminUI";
 
 /* ============================================================
    ORGANIZATION MANAGEMENT MODULE
@@ -103,10 +103,10 @@ export function OrganizationsModule({ state, commitState }) {
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-6">
-      <form onSubmit={addOrg} className={`lg:col-span-4 ${cardCls} p-6 space-y-3.5 h-fit`}>
+    <div className="grid lg:grid-cols-12 gap-6 w-full min-w-0">
+      <form onSubmit={addOrg} className={`lg:col-span-4 ${ADMIN_CARD} p-6 space-y-3.5 h-fit`}>
         <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-          <FaBuilding className="text-maroon" /> Register Organization
+          <Building2 size={19} className="text-maroon" /> Register Organization
         </h2>
         <input
           type="text"
@@ -114,7 +114,7 @@ export function OrganizationsModule({ state, commitState }) {
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <div className="grid grid-cols-2 gap-2.5">
           <input
@@ -123,12 +123,12 @@ export function OrganizationsModule({ state, commitState }) {
             value={form.acronym}
             onChange={(e) => setForm({ ...form, acronym: e.target.value })}
             required
-            className={inputCls}
+            className={ADMIN_INPUT}
           />
           <select
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className={inputCls}
+            className={ADMIN_INPUT}
           >
             <option>Academic</option>
             <option>Technology</option>
@@ -141,37 +141,37 @@ export function OrganizationsModule({ state, commitState }) {
           placeholder="Adviser Name"
           value={form.adviser}
           onChange={(e) => setForm({ ...form, adviser: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <input
           type="text"
           placeholder="President Name"
           value={form.president}
           onChange={(e) => setForm({ ...form, president: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <textarea
           rows="2"
           placeholder="Organization description..."
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
-          className={inputCls}
+          className={ADMIN_TEXTAREA}
         />
-        <button type="submit" className={primaryBtnCls}>
-          <FaPlus className="text-yellow" /> Add Organization
+        <button type="submit" className={`${ADMIN_BTN_PRIMARY} w-full`}>
+          <Plus size={18} className="text-yellow" /> Add Organization
         </button>
       </form>
 
-      <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4">
+      <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
         {state.organizations.map((org) => (
-          <div key={org.id} className={`${cardCls} p-5 flex flex-col justify-between gap-3`}>
+          <div key={org.id} className={`${ADMIN_CARD} p-5 flex flex-col justify-between gap-3`}>
             {editId === org.id ? (
               <div className="space-y-2.5">
                 <input
                   type="text"
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                  className={inputCls}
+                  className={ADMIN_INPUT}
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -179,34 +179,36 @@ export function OrganizationsModule({ state, commitState }) {
                     value={draft.adviser}
                     onChange={(e) => setDraft({ ...draft, adviser: e.target.value })}
                     placeholder="Adviser"
-                    className={inputCls}
+                    className={ADMIN_INPUT}
                   />
                   <input
                     type="text"
                     value={draft.president}
                     onChange={(e) => setDraft({ ...draft, president: e.target.value })}
                     placeholder="President"
-                    className={inputCls}
+                    className={ADMIN_INPUT}
                   />
                 </div>
                 <textarea
                   rows="2"
                   value={draft.description}
                   onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-                  className={inputCls}
+                  className={ADMIN_TEXTAREA}
                 />
                 <div className="flex justify-end gap-2">
                   <button
+                    type="button"
                     onClick={() => setEditId(null)}
-                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold"
+                    className="h-9 px-3.5 rounded-xl bg-slate-100 text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
+                    type="button"
                     onClick={() => saveEdit(org.id)}
-                    className="px-3.5 py-1.5 rounded-xl bg-maroon text-white text-xs font-semibold flex items-center gap-1"
+                    className="h-9 px-3.5 rounded-xl bg-maroon text-white text-xs font-semibold inline-flex items-center gap-1"
                   >
-                    <FaSave /> Save
+                    <Save size={15} /> Save
                   </button>
                 </div>
               </div>
@@ -237,19 +239,21 @@ export function OrganizationsModule({ state, commitState }) {
                 </div>
                 <div className="flex justify-end gap-3 pt-2 border-t border-slate-100">
                   <button
+                    type="button"
                     onClick={() => {
                       setEditId(org.id);
                       setDraft({ ...org });
                     }}
-                    className="text-xs font-semibold text-slate-700 hover:text-maroon flex items-center gap-1"
+                    className="text-xs font-semibold text-slate-700 hover:text-maroon inline-flex items-center gap-1"
                   >
-                    <FaEdit className="text-[10px]" /> Edit
+                    <Pencil size={14} /> Edit
                   </button>
                   <button
+                    type="button"
                     onClick={() => removeOrg(org.id)}
-                    className="text-xs font-semibold text-maroon hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-maroon hover:underline inline-flex items-center gap-1"
                   >
-                    <FaTrash className="text-[10px]" /> Delete
+                    <Trash2 size={14} /> Delete
                   </button>
                 </div>
               </>
@@ -335,10 +339,10 @@ export function ProjectsModule({ state, commitState }) {
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-6">
-      <form onSubmit={addProject} className={`lg:col-span-4 ${cardCls} p-6 space-y-3.5 h-fit`}>
+    <div className="grid lg:grid-cols-12 gap-6 w-full min-w-0">
+      <form onSubmit={addProject} className={`lg:col-span-4 ${ADMIN_CARD} p-6 space-y-3.5 h-fit`}>
         <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-          <FaProjectDiagram className="text-maroon" /> New Project / Program
+          <FolderKanban size={19} className="text-maroon" /> New Project / Program
         </h2>
         <input
           type="text"
@@ -346,7 +350,7 @@ export function ProjectsModule({ state, commitState }) {
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <input
           type="text"
@@ -354,7 +358,7 @@ export function ProjectsModule({ state, commitState }) {
           value={form.committee}
           onChange={(e) => setForm({ ...form, committee: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <div className="grid grid-cols-2 gap-2.5">
           <input
@@ -362,7 +366,7 @@ export function ProjectsModule({ state, commitState }) {
             placeholder="Budget (₱)"
             value={form.budget}
             onChange={(e) => setForm({ ...form, budget: e.target.value })}
-            className={inputCls}
+            className={ADMIN_INPUT}
           />
           <input
             type="number"
@@ -371,7 +375,7 @@ export function ProjectsModule({ state, commitState }) {
             placeholder="Progress %"
             value={form.progress}
             onChange={(e) => setForm({ ...form, progress: e.target.value })}
-            className={inputCls}
+            className={ADMIN_INPUT}
           />
         </div>
         <textarea
@@ -380,16 +384,16 @@ export function ProjectsModule({ state, commitState }) {
           value={form.objectives}
           onChange={(e) => setForm({ ...form, objectives: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_TEXTAREA}
         />
-        <button type="submit" className={primaryBtnCls}>
-          <FaPlus className="text-yellow" /> Create Project
+        <button type="submit" className={`${ADMIN_BTN_PRIMARY} w-full`}>
+          <Plus size={18} className="text-yellow" /> Create Project
         </button>
       </form>
 
       <div className="lg:col-span-8 space-y-4">
         {state.projects.map((p) => (
-          <div key={p.id} className={`${cardCls} p-6 space-y-3`}>
+          <div key={p.id} className={`${ADMIN_CARD} p-6 space-y-3`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-semibold text-maroon">
@@ -402,10 +406,11 @@ export function ProjectsModule({ state, commitState }) {
                   {p.status} ({p.progress}%)
                 </span>
                 <button
+                  type="button"
                   onClick={() => deleteProject(p.id)}
-                  className="w-8 h-8 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
+                  className="w-9 h-9 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
                 >
-                  <FaTrash className="text-xs" />
+                  <Trash2 size={16} />
                 </button>
               </div>
             </div>
@@ -474,10 +479,10 @@ export function DocumentsModule({ state, commitState }) {
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-6">
-      <form onSubmit={addDoc} className={`lg:col-span-4 ${cardCls} p-6 space-y-3.5 h-fit`}>
+    <div className="grid lg:grid-cols-12 gap-6 w-full min-w-0">
+      <form onSubmit={addDoc} className={`lg:col-span-4 ${ADMIN_CARD} p-6 space-y-3.5 h-fit`}>
         <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-          <FaFilePdf className="text-maroon" /> Add Official Document
+          <FileText size={19} className="text-maroon" /> Add Official Document
         </h2>
         <input
           type="text"
@@ -485,12 +490,12 @@ export function DocumentsModule({ state, commitState }) {
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <select
           value={form.category}
           onChange={(e) => setForm({ ...form, category: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         >
           <option>Constitution & By-Laws</option>
           <option>Memorandum</option>
@@ -505,24 +510,24 @@ export function DocumentsModule({ state, commitState }) {
           value={form.fileUrl}
           onChange={(e) => setForm({ ...form, fileUrl: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <select
           value={form.visibility}
           onChange={(e) => setForm({ ...form, visibility: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         >
           <option>Public</option>
           <option>Private</option>
         </select>
-        <button type="submit" className={primaryBtnCls}>
-          <FaPlus className="text-yellow" /> Publish Document
+        <button type="submit" className={`${ADMIN_BTN_PRIMARY} w-full`}>
+          <Plus size={18} className="text-yellow" /> Publish Document
         </button>
       </form>
 
       <div className="lg:col-span-8 space-y-3">
         {state.documents.map((d) => (
-          <div key={d.id} className={`${cardCls} p-5 flex items-center justify-between gap-4`}>
+          <div key={d.id} className={`${ADMIN_CARD} p-5 flex items-center justify-between gap-4`}>
             <div>
               <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">
                 {d.category} • {d.visibility}
@@ -533,10 +538,11 @@ export function DocumentsModule({ state, commitState }) {
               </p>
             </div>
             <button
+              type="button"
               onClick={() => deleteDoc(d.id)}
-              className="w-8 h-8 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
+              className="w-9 h-9 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
             >
-              <FaTrash className="text-xs" />
+              <Trash2 size={16} />
             </button>
           </div>
         ))}
@@ -593,10 +599,10 @@ export function GalleryModule({ state, commitState }) {
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-6">
-      <form onSubmit={addItem} className={`lg:col-span-4 ${cardCls} p-6 space-y-3.5 h-fit`}>
+    <div className="grid lg:grid-cols-12 gap-6 w-full min-w-0">
+      <form onSubmit={addItem} className={`lg:col-span-4 ${ADMIN_CARD} p-6 space-y-3.5 h-fit`}>
         <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-          <FaImages className="text-maroon" /> Add Gallery Photo
+          <Images size={19} className="text-maroon" /> Add Gallery Photo
         </h2>
         <input
           type="text"
@@ -604,23 +610,23 @@ export function GalleryModule({ state, commitState }) {
           value={form.src}
           onChange={(e) => setForm({ ...form, src: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <input
           type="text"
           placeholder="Caption"
           value={form.caption}
           onChange={(e) => setForm({ ...form, caption: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
-        <button type="submit" className={primaryBtnCls}>
-          <FaPlus className="text-yellow" /> Add Photo
+        <button type="submit" className={`${ADMIN_BTN_PRIMARY} w-full`}>
+          <Plus size={18} className="text-yellow" /> Add Photo
         </button>
       </form>
 
-      <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4">
+      <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
         {state.gallery.map((g) => (
-          <div key={g.id} className={`${cardCls} overflow-hidden`}>
+          <div key={g.id} className={`${ADMIN_CARD} overflow-hidden`}>
             <img src={g.src} alt={g.caption} className="w-full h-40 object-cover" />
             <div className="p-4 flex items-center justify-between gap-2">
               <div className="min-w-0">
@@ -629,6 +635,7 @@ export function GalleryModule({ state, commitState }) {
               </div>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={() => toggleVis(g.id)}
                   className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold ${
                     g.visible
@@ -639,10 +646,11 @@ export function GalleryModule({ state, commitState }) {
                   {g.visible ? "Visible" : "Hidden"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => remove(g.id)}
-                  className="w-7 h-7 rounded-xl bg-maroon/10 text-maroon flex items-center justify-center"
+                  className="w-8 h-8 rounded-xl bg-maroon/10 text-maroon flex items-center justify-center"
                 >
-                  <FaTrash className="text-[10px]" />
+                  <Trash2 size={15} />
                 </button>
               </div>
             </div>
@@ -707,10 +715,10 @@ export function ProposalsModule({ state, commitState }) {
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-6">
-      <form onSubmit={submitProposal} className={`lg:col-span-4 ${cardCls} p-6 space-y-3.5 h-fit`}>
+    <div className="grid lg:grid-cols-12 gap-6 w-full min-w-0">
+      <form onSubmit={submitProposal} className={`lg:col-span-4 ${ADMIN_CARD} p-6 space-y-3.5 h-fit`}>
         <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-          <FaClipboardCheck className="text-maroon" /> Submit Activity Proposal
+          <ClipboardCheck size={19} className="text-maroon" /> Submit Activity Proposal
         </h2>
         <input
           type="text"
@@ -718,12 +726,12 @@ export function ProposalsModule({ state, commitState }) {
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <select
           value={form.organization}
           onChange={(e) => setForm({ ...form, organization: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         >
           <option>Supreme Student Council</option>
           {state.organizations.map((o) => (
@@ -734,14 +742,14 @@ export function ProposalsModule({ state, commitState }) {
           type="date"
           value={form.proposedDate}
           onChange={(e) => setForm({ ...form, proposedDate: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <input
           type="number"
           placeholder="Estimated Budget (₱)"
           value={form.budget}
           onChange={(e) => setForm({ ...form, budget: e.target.value })}
-          className={inputCls}
+          className={ADMIN_INPUT}
         />
         <textarea
           rows="3"
@@ -749,16 +757,16 @@ export function ProposalsModule({ state, commitState }) {
           value={form.summary}
           onChange={(e) => setForm({ ...form, summary: e.target.value })}
           required
-          className={inputCls}
+          className={ADMIN_TEXTAREA}
         />
-        <button type="submit" className={primaryBtnCls}>
-          <FaPlus className="text-yellow" /> Submit Proposal
+        <button type="submit" className={`${ADMIN_BTN_PRIMARY} w-full`}>
+          <Plus size={18} className="text-yellow" /> Submit Proposal
         </button>
       </form>
 
       <div className="lg:col-span-8 space-y-4">
         {(state.proposals || []).length === 0 ? (
-          <div className={`${cardCls} p-10 text-center`}>
+          <div className={`${ADMIN_CARD} p-10 text-center`}>
             <p className="text-base font-bold text-slate-800">
               No Activity Proposals Yet
             </p>
@@ -770,7 +778,7 @@ export function ProposalsModule({ state, commitState }) {
           state.proposals.map((p) => (
             <div
               key={p.id}
-              className={`${cardCls} p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+              className={`${ADMIN_CARD} p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
             >
               <div>
                 <span className="text-xs font-semibold text-maroon">
@@ -785,16 +793,18 @@ export function ProposalsModule({ state, commitState }) {
                   {p.status}
                 </span>
                 <button
+                  type="button"
                   onClick={() => setProposalStatus(p.id, "Approved")}
-                  className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition"
+                  className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition"
                 >
-                  <FaCheck className="text-xs" />
+                  <Check size={16} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setProposalStatus(p.id, "Rejected")}
-                  className="w-8 h-8 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
+                  className="w-9 h-9 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
                 >
-                  <FaBan className="text-xs" />
+                  <Ban size={16} />
                 </button>
               </div>
             </div>
@@ -853,9 +863,9 @@ export function FinanceModule({ state, commitState }) {
   const balance = membershipCollections + manualCollections - expenses;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full min-w-0">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className={`${cardCls} p-5`}>
+        <div className={`${ADMIN_CARD} p-5`}>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Total Funds
           </p>
@@ -863,7 +873,7 @@ export function FinanceModule({ state, commitState }) {
             ₱{(membershipCollections + manualCollections).toLocaleString()}
           </p>
         </div>
-        <div className={`${cardCls} p-5`}>
+        <div className={`${ADMIN_CARD} p-5`}>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Total Expenses
           </p>
@@ -871,7 +881,7 @@ export function FinanceModule({ state, commitState }) {
             ₱{expenses.toLocaleString()}
           </p>
         </div>
-        <div className={`${cardCls} p-5`}>
+        <div className={`${ADMIN_CARD} p-5`}>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Net Balance
           </p>
@@ -882,14 +892,14 @@ export function FinanceModule({ state, commitState }) {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6">
-        <form onSubmit={addRecord} className={`lg:col-span-4 ${cardCls} p-6 space-y-3.5 h-fit`}>
+        <form onSubmit={addRecord} className={`lg:col-span-4 ${ADMIN_CARD} p-6 space-y-3.5 h-fit`}>
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <FaWallet className="text-maroon" /> Record Financial Entry
+            <Wallet size={19} className="text-maroon" /> Record Financial Entry
           </h2>
           <select
             value={form.type}
             onChange={(e) => setForm({ ...form, type: e.target.value })}
-            className={inputCls}
+            className={ADMIN_INPUT}
           >
             <option>Expense</option>
             <option>Collection</option>
@@ -901,7 +911,7 @@ export function FinanceModule({ state, commitState }) {
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
             required
-            className={inputCls}
+            className={ADMIN_INPUT}
           />
           <input
             type="number"
@@ -909,14 +919,14 @@ export function FinanceModule({ state, commitState }) {
             value={form.amount}
             onChange={(e) => setForm({ ...form, amount: e.target.value })}
             required
-            className={inputCls}
+            className={ADMIN_INPUT}
           />
-          <button type="submit" className={primaryBtnCls}>
-            <FaPlus className="text-yellow" /> Save Entry
+          <button type="submit" className={`${ADMIN_BTN_PRIMARY} w-full`}>
+            <Plus size={18} className="text-yellow" /> Save Entry
           </button>
         </form>
 
-        <div className={`lg:col-span-8 ${cardCls} p-6`}>
+        <div className={`lg:col-span-8 ${ADMIN_CARD} p-6`}>
           <h3 className="text-base font-bold text-slate-900 mb-4">
             Financial Ledger
           </h3>
@@ -955,127 +965,53 @@ export function FinanceModule({ state, commitState }) {
 }
 
 /* ============================================================
-   RBAC & AUDIT LOGS MODULE
+   RBAC & AUDIT LOGS MODULE (WITH PAGINATION)
 ============================================================ */
 export function RbacAndLogsModule({ state, commitState, mode }) {
-  const [userForm, setUserForm] = useState({
-    name: "",
-    email: "",
-    role: "ssc_pio",
-    organization: "Supreme Student Council",
-  });
-
-  const addUser = (e) => {
-    e.preventDefault();
-    if (!userForm.name.trim() || !userForm.email.trim()) return;
-    commitState(
-      (prev) => ({
-        ...prev,
-        users: [
-          ...(prev.users || []),
-          { id: `usr-${Date.now()}`, ...userForm, status: "Active" },
-        ],
-      }),
-      `Added user ${userForm.email}`,
-      "System"
-    );
-    setUserForm({
-      name: "",
-      email: "",
-      role: "ssc_pio",
-      organization: "Supreme Student Council",
-    });
-  };
+  const [auditPage, setAuditPage] = useState(1);
+  const logs = state.auditLogs || [];
+  const pageSize = 8;
+  const pagedLogs = logs.slice((auditPage - 1) * pageSize, auditPage * pageSize);
 
   if (mode === "audit") {
     return (
-      <div className={`${cardCls} p-6`}>
+      <div className={`${ADMIN_CARD} p-6 w-full min-w-0`}>
         <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-          <FaHistory className="text-maroon" /> Administrative Audit Logs
+          <History size={19} className="text-maroon" /> Administrative Audit Logs
         </h2>
-        {(state.auditLogs || []).length === 0 ? (
+        {logs.length === 0 ? (
           <p className="text-[13px] text-slate-500 py-8 text-center">
             No administrative changes recorded in this session yet.
           </p>
         ) : (
-          <div className="space-y-2.5">
-            {state.auditLogs.map((log) => (
-              <div
-                key={log.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[13px]"
-              >
-                <div>
-                  <span className="font-bold text-maroon mr-2">[{log.module}]</span>
-                  <span className="font-medium text-slate-800">{log.action}</span>
+          <>
+            <div className="space-y-2.5">
+              {pagedLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[13px]"
+                >
+                  <div>
+                    <span className="font-bold text-maroon mr-2">[{log.module}]</span>
+                    <span className="font-medium text-slate-800">{log.action}</span>
+                  </div>
+                  <span className="text-xs text-slate-500">
+                    {log.actor} • {log.timestamp}
+                  </span>
                 </div>
-                <span className="text-xs text-slate-500">
-                  {log.actor} • {log.timestamp}
-                </span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+            <Pagination
+              totalItems={logs.length}
+              pageSize={pageSize}
+              currentPage={auditPage}
+              onPageChange={setAuditPage}
+            />
+          </>
         )}
       </div>
     );
   }
 
-  return (
-    <div className="grid lg:grid-cols-12 gap-6">
-      <form onSubmit={addUser} className={`lg:col-span-4 ${cardCls} p-6 space-y-3.5 h-fit`}>
-        <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-          <FaShieldAlt className="text-maroon" /> Assign Role Account
-        </h2>
-        <input
-          type="text"
-          placeholder="Full Name *"
-          value={userForm.name}
-          onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
-          required
-          className={inputCls}
-        />
-        <input
-          type="email"
-          placeholder="Email *"
-          value={userForm.email}
-          onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
-          required
-          className={inputCls}
-        />
-        <select
-          value={userForm.role}
-          onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
-          className={inputCls}
-        >
-          {RBAC_ROLES.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.label}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className={primaryBtnCls}>
-          <FaPlus className="text-yellow" /> Add Account
-        </button>
-      </form>
-
-      <div className={`lg:col-span-8 ${cardCls} p-6 space-y-4`}>
-        <h3 className="text-base font-bold text-slate-900">
-          Role-Based Access Control (RBAC) Matrix
-        </h3>
-        <div className="grid sm:grid-cols-2 gap-3">
-          {RBAC_ROLES.map((r) => (
-            <div
-              key={r.id}
-              className="p-4 rounded-xl bg-slate-50 border border-slate-200/80"
-            >
-              <p className="font-bold text-[14px] text-slate-900">{r.label}</p>
-              <p className="text-xs text-slate-600 mt-0.5">{r.description}</p>
-              <p className="text-[11px] font-semibold uppercase text-maroon mt-2">
-                Access: {r.permissions.join(", ")}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <UserManagementModule state={state} commitState={commitState} />;
 }
