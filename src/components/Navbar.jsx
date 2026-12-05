@@ -13,6 +13,8 @@ const links = [
   { label: "About", id: "about" },
   { label: "News", id: "news" },
   { label: "Events", id: "events" },
+  { label: "Orgs", id: "organizations" },
+  { label: "Projects", id: "projects" },
   { label: "Officers", id: "officers" },
 ];
 

@@ -28,13 +28,30 @@ import {
   FaEdit,
   FaSave,
   FaGlobe,
+  FaBuilding,
+  FaProjectDiagram,
+  FaImages,
+  FaFilePdf,
+  FaClipboardCheck,
+  FaWallet,
+  FaHistory,
 } from "react-icons/fa";
 import {
   loadAdminState,
   saveAdminState,
   resetAdminState,
+  appendAuditLog,
   STORE_EVENT,
 } from "../utils/adminStore";
+import {
+  OrganizationsModule,
+  ProjectsModule,
+  DocumentsModule,
+  GalleryModule,
+  ProposalsModule,
+  FinanceModule,
+  RbacAndLogsModule,
+} from "../components/admin/AdminModules";
 
 const ADMIN_AUTH_KEY = "ssc_admin_authenticated";
 const ADMIN_EMAIL =
@@ -42,15 +59,49 @@ const ADMIN_EMAIL =
 const ADMIN_PASSCODE =
   process.env.REACT_APP_ADMIN_PASSCODE || "cuarterotristanjorge2026$";
 
-const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: <FaChartPie /> },
-  { id: "site", label: "Site & Hero", icon: <FaGlobe /> },
-  { id: "announcements", label: "Announcements", icon: <FaBullhorn /> },
-  { id: "events", label: "Events", icon: <FaCalendarAlt /> },
-  { id: "officers", label: "Officers", icon: <FaUsers /> },
-  { id: "memberships", label: "Memberships", icon: <FaIdBadge /> },
-  { id: "inquiries", label: "Inquiries", icon: <FaInbox /> },
-  { id: "settings", label: "Settings", icon: <FaCog /> },
+const NAV_GROUPS = [
+  {
+    group: null,
+    items: [{ id: "overview", label: "Dashboard", icon: <FaChartPie /> }],
+  },
+  {
+    group: "WEBSITE MANAGEMENT",
+    items: [
+      { id: "site", label: "Homepage & Hero", icon: <FaGlobe /> },
+      { id: "announcements", label: "Announcements & News", icon: <FaBullhorn /> },
+      { id: "events", label: "Events & Activities", icon: <FaCalendarAlt /> },
+      { id: "projects", label: "Projects & Programs", icon: <FaProjectDiagram /> },
+      { id: "gallery", label: "Gallery", icon: <FaImages /> },
+      { id: "documents", label: "Documents", icon: <FaFilePdf /> },
+      { id: "officers", label: "SSC Officers", icon: <FaUsers /> },
+    ],
+  },
+  {
+    group: "ORGANIZATION MANAGEMENT",
+    items: [
+      { id: "organizations", label: "Organizations", icon: <FaBuilding /> },
+      { id: "memberships", label: "Membership", icon: <FaIdBadge /> },
+    ],
+  },
+  {
+    group: "OPERATIONS & FINANCE",
+    items: [
+      { id: "proposals", label: "Approvals & Proposals", icon: <FaClipboardCheck /> },
+      { id: "finance", label: "Finance & Collections", icon: <FaWallet /> },
+    ],
+  },
+  {
+    group: "COMMUNICATIONS",
+    items: [{ id: "inquiries", label: "Messages & Inquiries", icon: <FaInbox /> }],
+  },
+  {
+    group: "SYSTEM ADMINISTRATION",
+    items: [
+      { id: "rbac", label: "Roles & Users", icon: <FaShieldAlt /> },
+      { id: "audit", label: "Audit Logs", icon: <FaHistory /> },
+      { id: "settings", label: "System Settings", icon: <FaCog /> },
+    ],
+  },
 ];
 
 /* ============================================================
@@ -240,9 +291,16 @@ export default function AdminPage() {
     };
   }, []);
 
-  const commitState = (updater, toastMsg) => {
+  const commitState = (updater, toastMsg, moduleName = "System") => {
     setState((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
+      const updated = typeof updater === "function" ? updater(prev) : updater;
+      const next = toastMsg
+        ? appendAuditLog(updated, {
+            actor: ADMIN_EMAIL,
+            module: moduleName,
+            action: toastMsg,
+          })
+        : updated;
       saveAdminState(next);
       return next;
     });
@@ -305,12 +363,18 @@ export default function AdminPage() {
   const exportMembersCSV = () => {
     const headers = [
       "ID",
-      "Student Name",
-      "Student ID",
-      "Program",
+      "Full Name",
+      "USN",
+      "Course / Program",
+      "Year Level",
+      "Email",
       "Amount",
-      "Method",
+      "Mode of Payment",
+      "GCash Name",
+      "GCash Number",
+      "Payment Date & Time",
       "Reference",
+      "Proof File",
       "Submitted At",
       "Status",
     ];
@@ -319,9 +383,15 @@ export default function AdminPage() {
       m.studentName,
       m.studentId,
       m.program,
+      m.yearLevel || "",
+      m.email || "",
       m.amount,
       m.method,
+      m.gcashName || "",
+      m.gcashNumber || "",
+      m.paymentDateTime || "",
       m.reference,
+      m.proofName || "",
       m.submittedAt,
       m.status,
     ]);
@@ -631,32 +701,41 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const active = tab === item.id;
-            const badge = badgeFor(item.id);
-            return (
-              <button
-                key={item.id}
-                onClick={() => setTab(item.id)}
-                className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-                  active
-                    ? "bg-crimson text-yellow shadow-sm"
-                    : "text-ivory/75 hover:bg-white/10 hover:text-ivory"
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-base">{item.icon}</span>
-                  {item.label}
-                </span>
-                {badge && (
-                  <span className="px-2 py-0.5 rounded-full bg-yellow text-crimson text-[10px] font-extrabold">
-                    {badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+          {NAV_GROUPS.map((grp, gIdx) => (
+            <div key={gIdx} className="space-y-1">
+              {grp.group && (
+                <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ivory/45">
+                  {grp.group}
+                </p>
+              )}
+              {grp.items.map((item) => {
+                const active = tab === item.id;
+                const badge = badgeFor(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setTab(item.id)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                      active
+                        ? "bg-crimson text-yellow shadow-sm"
+                        : "text-ivory/75 hover:bg-white/10 hover:text-ivory"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 truncate">
+                      <span className="text-sm shrink-0">{item.icon}</span>
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {badge && (
+                      <span className="px-2 py-0.5 rounded-full bg-yellow text-crimson text-[10px] font-extrabold">
+                        {badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2">
@@ -705,35 +784,44 @@ export default function AdminPage() {
                   <FaTimes />
                 </button>
               </div>
-              <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-                {NAV_ITEMS.map((item) => {
-                  const active = tab === item.id;
-                  const badge = badgeFor(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        setTab(item.id);
-                        setSidebarOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-                        active
-                          ? "bg-crimson text-yellow"
-                          : "text-ivory/80 hover:bg-white/10"
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        {item.icon}
-                        {item.label}
-                      </span>
-                      {badge && (
-                        <span className="px-2 py-0.5 rounded-full bg-yellow text-crimson text-[10px] font-extrabold">
-                          {badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+              <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+                {NAV_GROUPS.map((grp, gIdx) => (
+                  <div key={gIdx} className="space-y-1">
+                    {grp.group && (
+                      <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ivory/45">
+                        {grp.group}
+                      </p>
+                    )}
+                    {grp.items.map((item) => {
+                      const active = tab === item.id;
+                      const badge = badgeFor(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => {
+                            setTab(item.id);
+                            setSidebarOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                            active
+                              ? "bg-crimson text-yellow"
+                              : "text-ivory/80 hover:bg-white/10"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            {item.icon}
+                            {item.label}
+                          </span>
+                          {badge && (
+                            <span className="px-2 py-0.5 rounded-full bg-yellow text-crimson text-[10px] font-extrabold">
+                              {badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
               </nav>
               <div className="p-4 border-t border-white/10 space-y-2">
                 <Link
@@ -1671,10 +1759,10 @@ export default function AdminPage() {
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
                         <tr className="bg-ivory border-b border-navy/10 text-[11px] uppercase tracking-wider text-slate-500">
-                          <th className="py-3.5 px-5">Student</th>
-                          <th className="py-3.5 px-4">Program</th>
-                          <th className="py-3.5 px-4">Reference</th>
-                          <th className="py-3.5 px-4">Submitted</th>
+                          <th className="py-3.5 px-5">Student & USN</th>
+                          <th className="py-3.5 px-4">Program & Year</th>
+                          <th className="py-3.5 px-4">Payment Details</th>
+                          <th className="py-3.5 px-4">Date & Proof</th>
                           <th className="py-3.5 px-4">Status</th>
                           <th className="py-3.5 px-5 text-right">Actions</th>
                         </tr>
@@ -1687,17 +1775,38 @@ export default function AdminPage() {
                                 {m.studentName}
                               </p>
                               <p className="text-xs text-slate-500">
-                                {m.studentId}
+                                USN: {m.studentId}
+                              </p>
+                              {m.email && (
+                                <p className="text-[11px] text-crimson">
+                                  {m.email}
+                                </p>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-xs">
+                              <p className="font-bold text-navy">{m.program}</p>
+                              <p className="text-slate-500">{m.yearLevel || "—"}</p>
+                            </td>
+                            <td className="py-3.5 px-4 text-xs text-slate-600">
+                              <p className="font-bold text-navy">
+                                {m.method} • ₱{m.amount}
+                              </p>
+                              {m.method === "GCash" && m.gcashName && (
+                                <p className="text-[11px]">
+                                  {m.gcashName} ({m.gcashNumber})
+                                </p>
+                              )}
+                              <p className="font-mono text-[11px] text-slate-500">
+                                Ref: {m.reference}
                               </p>
                             </td>
-                            <td className="py-3.5 px-4 text-xs font-semibold">
-                              {m.program}
-                            </td>
-                            <td className="py-3.5 px-4 text-xs font-mono text-slate-600">
-                              {m.reference} (₱{m.amount})
-                            </td>
                             <td className="py-3.5 px-4 text-xs text-slate-500">
-                              {m.submittedAt}
+                              <p>{m.paymentDateTime || m.submittedAt}</p>
+                              {m.proofName && (
+                                <p className="text-[11px] text-navy font-medium truncate max-w-[140px]">
+                                  📎 {m.proofName}
+                                </p>
+                              )}
                             </td>
                             <td className="py-3.5 px-4">
                               <StatusBadge status={m.status} />
@@ -1814,6 +1923,44 @@ export default function AdminPage() {
                 </div>
               )}
             </div>
+          )}
+
+          {/* ==================== ORGANIZATIONS ==================== */}
+          {tab === "organizations" && (
+            <OrganizationsModule state={state} commitState={commitState} />
+          )}
+
+          {/* ==================== PROJECTS ==================== */}
+          {tab === "projects" && (
+            <ProjectsModule state={state} commitState={commitState} />
+          )}
+
+          {/* ==================== DOCUMENTS ==================== */}
+          {tab === "documents" && (
+            <DocumentsModule state={state} commitState={commitState} />
+          )}
+
+          {/* ==================== GALLERY ==================== */}
+          {tab === "gallery" && (
+            <GalleryModule state={state} commitState={commitState} />
+          )}
+
+          {/* ==================== PROPOSALS ==================== */}
+          {tab === "proposals" && (
+            <ProposalsModule state={state} commitState={commitState} />
+          )}
+
+          {/* ==================== FINANCE ==================== */}
+          {tab === "finance" && (
+            <FinanceModule state={state} commitState={commitState} />
+          )}
+
+          {/* ==================== RBAC & AUDIT ==================== */}
+          {tab === "rbac" && (
+            <RbacAndLogsModule state={state} commitState={commitState} mode="rbac" />
+          )}
+          {tab === "audit" && (
+            <RbacAndLogsModule state={state} commitState={commitState} mode="audit" />
           )}
 
           {/* ==================== SETTINGS ==================== */}

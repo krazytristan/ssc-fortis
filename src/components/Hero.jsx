@@ -59,8 +59,12 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg text-ivory/85 max-w-xl mx-auto lg:mx-0 mb-9 leading-relaxed">
+          <p className="text-base sm:text-lg text-ivory/85 max-w-xl mx-auto lg:mx-0 mb-3 leading-relaxed">
             {siteSettings.heroSubtitle}
+          </p>
+
+          <p className="font-display italic text-lg sm:text-xl text-yellow font-bold mb-8">
+            “{siteSettings.slogan || "Sa AMA, Una Ka!"}”
           </p>
 
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">

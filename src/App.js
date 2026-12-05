@@ -8,6 +8,8 @@ import MembershipFee from "./components/MembershipFee";
 import About from "./components/About";
 import Announcements from "./components/Announcements";
 import Events from "./components/Events";
+import Organizations from "./components/Organizations";
+import ProjectsAndDocs from "./components/ProjectsAndDocs";
 import Officers from "./components/Officers";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
@@ -57,6 +59,16 @@ function PublicHome() {
         {/* 📅 UPCOMING EVENTS */}
         <section>
           <Events />
+        </section>
+
+        {/* 🏛️ STUDENT ORGANIZATIONS */}
+        <section>
+          <Organizations />
+        </section>
+
+        {/* 🚀 PROJECTS & DOCUMENTS */}
+        <section>
+          <ProjectsAndDocs />
         </section>
 
         {/* 🏛️ SSC OFFICERS */}
