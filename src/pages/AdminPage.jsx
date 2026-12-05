@@ -23,6 +23,8 @@ import {
   FaShieldAlt,
   FaEnvelope,
   FaRedo,
+  FaEye,
+  FaEyeSlash,
 } from "react-icons/fa";
 import {
   loadAdminState,
@@ -56,21 +58,27 @@ const WEEKLY_ACTIVITY = [
    ADMIN LOGIN GATE
 ============================================================ */
 
+const ADMIN_EMAIL =
+  process.env.REACT_APP_ADMIN_EMAIL || "admin@sscfortis.edu.ph";
+const ADMIN_PASSCODE =
+  process.env.REACT_APP_ADMIN_PASSCODE || "fortis2026";
+
 function AdminLogin({ onLogin }) {
-  const [email, setEmail] = useState("admin@sscfortis.edu.ph");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (
-      email.trim().toLowerCase() === "admin@sscfortis.edu.ph" &&
-      password === "fortis2026"
+      email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+      password === ADMIN_PASSCODE
     ) {
       sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
       onLogin();
     } else {
-      setError("Invalid credentials. Use the demo credentials shown below.");
+      setError("Invalid council email or passcode. Please verify your credentials.");
     }
   };
 
@@ -94,7 +102,7 @@ function AdminLogin({ onLogin }) {
           </div>
           <div>
             <p className="text-[11px] uppercase tracking-[0.2em] text-yellow font-bold">
-              SSC–FORTIS Console
+              SSC–FORTIS Executive Console
             </p>
             <h1 className="font-display text-2xl font-extrabold text-ivory">
               Admin Portal
@@ -111,6 +119,8 @@ function AdminLogin({ onLogin }) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="officer@sscfortis.edu.ph"
+              autoComplete="username"
               required
               className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:border-crimson transition"
             />
@@ -120,14 +130,25 @@ function AdminLogin({ onLogin }) {
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Passcode
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter admin passcode"
-              required
-              className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:border-crimson transition"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your passcode"
+                autoComplete="current-password"
+                required
+                className="w-full pl-4 pr-11 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:border-crimson transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide passcode" : "Show passcode"}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy transition"
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -136,13 +157,9 @@ function AdminLogin({ onLogin }) {
             </p>
           )}
 
-          <div className="bg-white border border-navy/10 rounded-2xl p-3.5 text-xs text-slate-600 flex items-start gap-2.5">
-            <FaShieldAlt className="text-crimson mt-0.5 shrink-0" />
-            <div>
-              <span className="font-bold text-navy">Demo Access:</span>{" "}
-              <code className="text-crimson">admin@sscfortis.edu.ph</code> /{" "}
-              <code className="text-crimson">fortis2026</code>
-            </div>
+          <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
+            <FaShieldAlt className="text-crimson shrink-0" />
+            <span>Authorized Supreme Student Council officers only.</span>
           </div>
 
           <button
@@ -1274,16 +1291,16 @@ export default function AdminPage() {
 
               <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4">
                 <h2 className="font-display text-xl font-bold text-crimson">
-                  Reset Workspace Data
+                  Restore Workspace Defaults
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Restore the admin dashboard back to the default SSC–FORTIS seeded records.
+                  Restore the admin console back to the default SSC–FORTIS council records.
                 </p>
                 <button
                   onClick={handleReset}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white text-xs font-bold transition"
                 >
-                  <FaRedo /> Reset Demo Data
+                  <FaRedo /> Reset to Defaults
                 </button>
               </div>
             </div>
