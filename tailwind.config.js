@@ -15,6 +15,7 @@ module.exports = {
       fontFamily: {
         sans: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
         display: ["Playfair Display", "Georgia", "serif"],
+        admin: ["Inter", "Manrope", "system-ui", "sans-serif"],
       },
       boxShadow: {
         editorial: "0 20px 50px -12px rgba(10, 22, 40, 0.14)",

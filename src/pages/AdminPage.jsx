@@ -35,6 +35,8 @@ import {
   FaClipboardCheck,
   FaWallet,
   FaHistory,
+  FaChevronLeft,
+  FaChevronRight,
 } from "react-icons/fa";
 import {
   loadAdminState,
@@ -104,6 +106,25 @@ const NAV_GROUPS = [
   },
 ];
 
+const PAGE_TITLES = {
+  overview: "Dashboard Overview",
+  site: "Homepage & Hero Settings",
+  announcements: "Announcements & News",
+  events: "Events & Activities",
+  projects: "Projects & Programs",
+  gallery: "Gallery Management",
+  documents: "Documents Repository",
+  officers: "SSC Officers",
+  organizations: "Organization Management",
+  memberships: "Membership Records",
+  proposals: "Approvals & Proposals",
+  finance: "Finance & Collections",
+  inquiries: "Messages & Inquiries",
+  rbac: "Roles & User Management",
+  audit: "Audit Logs",
+  settings: "System Settings",
+};
+
 /* ============================================================
    ADMIN LOGIN GATE
 ============================================================ */
@@ -128,17 +149,14 @@ function AdminLogin({ onLogin }) {
   };
 
   return (
-    <div className="min-h-screen bg-navy text-ivory flex items-center justify-center px-4 py-10 relative overflow-hidden">
-      <div className="absolute w-96 h-96 bg-crimson/35 rounded-full -top-24 -left-24 blur-3xl pointer-events-none" />
-      <div className="absolute w-96 h-96 bg-yellow/10 rounded-full -bottom-24 -right-24 blur-3xl pointer-events-none" />
-
+    <div className="min-h-screen bg-slate-50 font-admin text-[14px] text-slate-800 flex items-center justify-center px-4 py-10">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 w-full max-w-md bg-ivory text-navy rounded-3xl shadow-editorial border border-gold/35 overflow-hidden"
+        className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
       >
-        <div className="bg-gradient-to-r from-crimson to-navy text-ivory px-7 py-6 border-b border-gold/25 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 p-2 flex items-center justify-center shrink-0">
+        <div className="bg-maroon text-white px-7 py-6 border-b border-yellow/30 flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-white/10 border border-yellow/40 p-1.5 flex items-center justify-center shrink-0">
             <img
               src={`${process.env.PUBLIC_URL}/assets/ssc-logo.png`}
               alt="SSC Logo"
@@ -146,10 +164,10 @@ function AdminLogin({ onLogin }) {
             />
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-yellow font-bold">
-              SSC–FORTIS Executive Console
+            <p className="text-[11px] uppercase tracking-[0.18em] text-yellow font-semibold">
+              SSC–FORTIS Console
             </p>
-            <h1 className="font-display text-2xl font-extrabold text-ivory">
+            <h1 className="text-[22px] font-bold text-white leading-tight">
               Admin Portal
             </h1>
           </div>
@@ -157,7 +175,7 @@ function AdminLogin({ onLogin }) {
 
         <form onSubmit={handleSubmit} className="p-7 space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Council Email
             </label>
             <input
@@ -167,12 +185,12 @@ function AdminLogin({ onLogin }) {
               placeholder="Enter council email"
               autoComplete="username"
               required
-              className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:border-crimson transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon transition"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Passcode
             </label>
             <div className="relative">
@@ -183,13 +201,13 @@ function AdminLogin({ onLogin }) {
                 placeholder="Enter your passcode"
                 autoComplete="current-password"
                 required
-                className="w-full pl-4 pr-11 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:border-crimson transition"
+                className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide passcode" : "Show passcode"}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy transition"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition"
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
@@ -197,27 +215,27 @@ function AdminLogin({ onLogin }) {
           </div>
 
           {error && (
-            <p className="text-xs font-semibold text-crimson bg-crimson/10 px-3.5 py-2.5 rounded-xl">
+            <p className="text-xs font-semibold text-maroon bg-maroon/10 px-3.5 py-2.5 rounded-xl">
               {error}
             </p>
           )}
 
-          <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
-            <FaShieldAlt className="text-crimson shrink-0" />
+          <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">
+            <FaShieldAlt className="text-maroon shrink-0" />
             <span>Authorized Supreme Student Council officers only.</span>
           </div>
 
           <button
             type="submit"
-            className="w-full bg-crimson hover:bg-navy text-yellow font-bold py-3.5 rounded-full text-sm flex items-center justify-center gap-2 transition shadow-sm"
+            className="w-full bg-maroon hover:bg-crimson text-white font-semibold py-3 rounded-xl text-[14px] flex items-center justify-center gap-2 transition"
           >
-            <FaLock className="text-xs" /> Sign In to Dashboard
+            <FaLock className="text-xs text-yellow" /> Sign In to Dashboard
           </button>
 
           <div className="pt-2 text-center">
             <Link
               to="/"
-              className="text-xs font-semibold text-slate-500 hover:text-crimson transition"
+              className="text-xs font-semibold text-slate-500 hover:text-maroon transition"
             >
               ← Return to Public Website
             </Link>
@@ -239,6 +257,7 @@ export default function AdminPage() {
   const [state, setState] = useState(() => loadAdminState());
   const [tab, setTab] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [search, setSearch] = useState("");
   const [savedToast, setSavedToast] = useState("");
 
@@ -246,13 +265,11 @@ export default function AdminPage() {
   const [memberFilter, setMemberFilter] = useState("All");
   const [inquiryFilter, setInquiryFilter] = useState("All");
 
-  // Edit IDs
+  // Edit drafts
   const [editingAnnId, setEditingAnnId] = useState(null);
   const [editAnnDraft, setEditAnnDraft] = useState({});
-
   const [editingEvtId, setEditingEvtId] = useState(null);
   const [editEvtDraft, setEditEvtDraft] = useState({});
-
   const [editingOfficerId, setEditingOfficerId] = useState(null);
   const [editOfficerDraft, setEditOfficerDraft] = useState({});
 
@@ -276,7 +293,7 @@ export default function AdminPage() {
     photo: "assets/ssc-logo.png",
   });
 
-  const notifySaved = (msg = "Changes saved to live site") => {
+  const notifySaved = (msg = "Changes saved") => {
     setSavedToast(msg);
     setTimeout(() => setSavedToast(""), 2500);
   };
@@ -338,15 +355,13 @@ export default function AdminPage() {
     setAuthed(false);
   };
 
-  /* ================= SITE & HERO HANDLERS ================= */
+  /* ================= HANDLERS ================= */
 
   const handleSiteSave = (e) => {
     e.preventDefault();
     saveAdminState(state);
-    notifySaved("Site & Featured Event updated on live website");
+    notifySaved("Site & Hero settings updated");
   };
-
-  /* ================= MEMBERSHIP HANDLERS ================= */
 
   const updateMembershipStatus = (id, status) => {
     commitState(
@@ -356,7 +371,8 @@ export default function AdminPage() {
           m.id === id ? { ...m, status } : m
         ),
       }),
-      `Membership marked as ${status}`
+      `Membership marked as ${status}`,
+      "Membership"
     );
   };
 
@@ -407,8 +423,6 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
-  /* ================= ANNOUNCEMENT HANDLERS ================= */
-
   const addAnnouncement = (e) => {
     e.preventDefault();
     if (!newAnn.title.trim()) return;
@@ -424,7 +438,8 @@ export default function AdminPage() {
           ...prev.announcements,
         ],
       }),
-      "Announcement published to live site"
+      `Published announcement: ${newAnn.title}`,
+      "Announcements"
     );
     setNewAnn({ title: "", date: "", category: "SSC News", description: "" });
   };
@@ -437,7 +452,8 @@ export default function AdminPage() {
           a.id === id ? { ...a, ...editAnnDraft } : a
         ),
       }),
-      "Announcement updated"
+      "Updated announcement",
+      "Announcements"
     );
     setEditingAnnId(null);
   };
@@ -455,7 +471,8 @@ export default function AdminPage() {
             : a
         ),
       }),
-      "Announcement status updated"
+      "Toggled announcement status",
+      "Announcements"
     );
   };
 
@@ -465,11 +482,10 @@ export default function AdminPage() {
         ...prev,
         announcements: prev.announcements.filter((a) => a.id !== id),
       }),
-      "Announcement removed"
+      "Deleted announcement",
+      "Announcements"
     );
   };
-
-  /* ================= EVENT HANDLERS ================= */
 
   const addEvent = (e) => {
     e.preventDefault();
@@ -479,7 +495,8 @@ export default function AdminPage() {
         ...prev,
         events: [{ id: `evt-${Date.now()}`, ...newEvt }, ...prev.events],
       }),
-      "Event added to live site"
+      `Added event: ${newEvt.title}`,
+      "Events"
     );
     setNewEvt({
       title: "",
@@ -497,7 +514,8 @@ export default function AdminPage() {
           ev.id === id ? { ...ev, ...editEvtDraft } : ev
         ),
       }),
-      "Event updated on live site"
+      "Updated event",
+      "Events"
     );
     setEditingEvtId(null);
   };
@@ -510,7 +528,8 @@ export default function AdminPage() {
           ev.id === id ? { ...ev, status } : ev
         ),
       }),
-      "Event status updated"
+      `Updated event status to ${status}`,
+      "Events"
     );
   };
 
@@ -520,11 +539,10 @@ export default function AdminPage() {
         ...prev,
         events: prev.events.filter((ev) => ev.id !== id),
       }),
-      "Event removed"
+      "Deleted event",
+      "Events"
     );
   };
-
-  /* ================= OFFICER HANDLERS ================= */
 
   const addOfficer = (e) => {
     e.preventDefault();
@@ -537,7 +555,8 @@ export default function AdminPage() {
           { id: `off-${Date.now()}`, ...newOfficer, active: true },
         ],
       }),
-      "Officer added to live roster"
+      `Added officer: ${newOfficer.name}`,
+      "Officers"
     );
     setNewOfficer({
       name: "",
@@ -555,7 +574,8 @@ export default function AdminPage() {
           o.id === id ? { ...o, ...editOfficerDraft } : o
         ),
       }),
-      "Officer updated on live roster"
+      "Updated officer details",
+      "Officers"
     );
     setEditingOfficerId(null);
   };
@@ -568,7 +588,8 @@ export default function AdminPage() {
           o.id === id ? { ...o, active: !o.active } : o
         ),
       }),
-      "Officer visibility updated"
+      "Toggled officer visibility",
+      "Officers"
     );
   };
 
@@ -578,11 +599,10 @@ export default function AdminPage() {
         ...prev,
         officers: prev.officers.filter((o) => o.id !== id),
       }),
-      "Officer removed"
+      "Removed officer",
+      "Officers"
     );
   };
-
-  /* ================= INQUIRY & BACKUP HANDLERS ================= */
 
   const toggleInquiryStatus = (id) => {
     commitState(
@@ -594,7 +614,8 @@ export default function AdminPage() {
             : inq
         ),
       }),
-      "Inquiry status updated"
+      "Updated inquiry status",
+      "Communications"
     );
   };
 
@@ -612,7 +633,7 @@ export default function AdminPage() {
 
   const handleReset = () => {
     setState(resetAdminState());
-    notifySaved("Restored default council content");
+    notifySaved("Restored default council records");
   };
 
   const q = search.trim().toLowerCase();
@@ -663,6 +684,11 @@ export default function AdminPage() {
       max: Math.max(state.events.length, 1),
     },
     {
+      label: "Recognized Organizations",
+      count: state.organizations.length,
+      max: Math.max(state.organizations.length, 1),
+    },
+    {
       label: "Active Officers",
       count: metrics.activeOfficersCount,
       max: Math.max(state.officers.length, 1),
@@ -672,40 +698,50 @@ export default function AdminPage() {
       count: metrics.approvedCount,
       max: Math.max(state.memberships.length, 1),
     },
-    {
-      label: "Open Inquiries",
-      count: metrics.openInquiriesCount,
-      max: Math.max(state.inquiries.length, 1),
-    },
   ];
 
   return (
-    <div className="min-h-screen bg-ivory text-navy flex">
-      {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-navy text-ivory border-r border-gold/20 shrink-0">
-        <div className="px-6 py-5 border-b border-white/10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/10 border border-gold/40 p-1.5 flex items-center justify-center shrink-0">
-            <img
-              src={`${process.env.PUBLIC_URL}/assets/ssc-logo.png`}
-              alt="SSC Logo"
-              className="w-full h-full object-contain"
-            />
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-admin text-[14px] flex">
+      {/* DESKTOP MAROON SIDEBAR */}
+      <aside
+        className={`hidden lg:flex lg:flex-col bg-maroon text-white shrink-0 transition-all duration-300 border-r border-black/10 ${
+          collapsed ? "lg:w-20" : "lg:w-64"
+        }`}
+      >
+        <div className="px-4 py-4 border-b border-white/15 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-white/10 border border-yellow/40 p-1.5 flex items-center justify-center shrink-0">
+              <img
+                src={`${process.env.PUBLIC_URL}/assets/ssc-logo.png`}
+                alt="SSC Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-[0.14em] text-yellow truncate">
+                  SSC–FORTIS
+                </p>
+                <p className="text-[11px] text-white/70 truncate">
+                  Admin Platform
+                </p>
+              </div>
+            )}
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-extrabold tracking-[0.16em] text-yellow truncate">
-              SSC–FORTIS
-            </p>
-            <p className="text-[10px] text-ivory/65 truncate">
-              Admin & Monitor
-            </p>
-          </div>
+          <button
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label="Toggle Sidebar"
+            className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs shrink-0 transition"
+          >
+            {collapsed ? <FaChevronRight /> : <FaChevronLeft />}
+          </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+        <nav className="flex-1 px-2.5 py-4 space-y-4 overflow-y-auto">
           {NAV_GROUPS.map((grp, gIdx) => (
             <div key={gIdx} className="space-y-1">
-              {grp.group && (
-                <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ivory/45">
+              {grp.group && !collapsed && (
+                <p className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">
                   {grp.group}
                 </p>
               )}
@@ -716,18 +752,21 @@ export default function AdminPage() {
                   <button
                     key={item.id}
                     onClick={() => setTab(item.id)}
-                    className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                    title={collapsed ? item.label : undefined}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition ${
                       active
-                        ? "bg-crimson text-yellow shadow-sm"
-                        : "text-ivory/75 hover:bg-white/10 hover:text-ivory"
+                        ? "bg-white/15 text-yellow font-semibold shadow-sm border-l-2 border-yellow"
+                        : "text-white/80 hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5 truncate">
+                    <span className="flex items-center gap-2.5 min-w-0">
                       <span className="text-sm shrink-0">{item.icon}</span>
-                      <span className="truncate">{item.label}</span>
+                      {!collapsed && (
+                        <span className="truncate">{item.label}</span>
+                      )}
                     </span>
-                    {badge && (
-                      <span className="px-2 py-0.5 rounded-full bg-yellow text-crimson text-[10px] font-extrabold">
+                    {!collapsed && badge && (
+                      <span className="px-2 py-0.5 rounded-full bg-yellow text-maroon text-[10px] font-bold">
                         {badge}
                       </span>
                     )}
@@ -738,18 +777,20 @@ export default function AdminPage() {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10 space-y-2">
+        <div className="p-3 border-t border-white/15 space-y-2">
           <Link
             to="/"
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-ivory text-xs font-semibold transition"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition"
           >
-            <FaExternalLinkAlt className="text-[10px]" /> View Live Site
+            <FaExternalLinkAlt className="text-[10px]" />
+            {!collapsed && <span>View Public Site</span>}
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-crimson/40 hover:bg-crimson text-yellow text-xs font-bold transition"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-black/25 hover:bg-black/40 text-yellow text-xs font-semibold transition"
           >
-            <FaSignOutAlt /> Sign Out
+            <FaSignOutAlt />
+            {!collapsed && <span>Sign Out</span>}
           </button>
         </div>
       </aside>
@@ -763,17 +804,17 @@ export default function AdminPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 bg-navy/70 backdrop-blur-sm z-40 lg:hidden"
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden"
             />
             <motion.aside
               initial={{ x: -280 }}
               animate={{ x: 0 }}
               exit={{ x: -280 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 left-0 w-64 bg-navy text-ivory z-50 flex flex-col lg:hidden shadow-editorial"
+              transition={{ duration: 0.25 }}
+              className="fixed inset-y-0 left-0 w-64 bg-maroon text-white z-50 flex flex-col lg:hidden shadow-lg"
             >
-              <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                <span className="text-xs font-extrabold tracking-[0.16em] text-yellow">
+              <div className="px-5 py-4 border-b border-white/15 flex items-center justify-between">
+                <span className="text-xs font-bold tracking-[0.16em] text-yellow">
                   SSC–FORTIS ADMIN
                 </span>
                 <button
@@ -788,7 +829,7 @@ export default function AdminPage() {
                 {NAV_GROUPS.map((grp, gIdx) => (
                   <div key={gIdx} className="space-y-1">
                     {grp.group && (
-                      <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ivory/45">
+                      <p className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">
                         {grp.group}
                       </p>
                     )}
@@ -802,10 +843,10 @@ export default function AdminPage() {
                             setTab(item.id);
                             setSidebarOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition ${
                             active
-                              ? "bg-crimson text-yellow"
-                              : "text-ivory/80 hover:bg-white/10"
+                              ? "bg-white/15 text-yellow font-semibold"
+                              : "text-white/80 hover:bg-white/10"
                           }`}
                         >
                           <span className="flex items-center gap-2.5">
@@ -813,7 +854,7 @@ export default function AdminPage() {
                             {item.label}
                           </span>
                           {badge && (
-                            <span className="px-2 py-0.5 rounded-full bg-yellow text-crimson text-[10px] font-extrabold">
+                            <span className="px-2 py-0.5 rounded-full bg-yellow text-maroon text-[10px] font-bold">
                               {badge}
                             </span>
                           )}
@@ -823,16 +864,16 @@ export default function AdminPage() {
                   </div>
                 ))}
               </nav>
-              <div className="p-4 border-t border-white/10 space-y-2">
+              <div className="p-4 border-t border-white/15 space-y-2">
                 <Link
                   to="/"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 text-ivory text-xs font-semibold"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-semibold"
                 >
-                  <FaExternalLinkAlt className="text-[10px]" /> View Live Site
+                  <FaExternalLinkAlt className="text-[10px]" /> View Public Site
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-crimson text-yellow text-xs font-bold"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-black/25 text-yellow text-xs font-semibold"
                 >
                   <FaSignOutAlt /> Sign Out
                 </button>
@@ -844,29 +885,29 @@ export default function AdminPage() {
 
       {/* MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* TOP HEADER */}
-        <header className="bg-white border-b border-navy/10 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+        {/* WHITE SUBTLE-BORDER HEADER */}
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label="Open Menu"
-              className="lg:hidden w-10 h-10 rounded-xl bg-ivory border border-navy/10 flex items-center justify-center text-navy"
+              className="lg:hidden w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700"
             >
               <FaBars />
             </button>
             <div>
-              <h1 className="font-display text-xl sm:text-2xl font-extrabold text-navy capitalize">
-                {tab === "site" ? "Site & Hero" : tab}
+              <h1 className="text-[22px] sm:text-[26px] leading-tight font-bold text-slate-900 tracking-tight">
+                {PAGE_TITLES[tab] || tab}
               </h1>
               <p className="text-xs text-slate-500 hidden sm:block">
-                Supreme Student Council • Live Website Management
+                AMA Computer College – Lipa Campus • F.O.R.T.I.S.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
             {savedToast && (
-              <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+              <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
                 <FaCheck className="text-[10px]" /> {savedToast}
               </span>
             )}
@@ -878,15 +919,15 @@ export default function AdminPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search records..."
-                className="w-full pl-9 pr-4 py-2 rounded-full bg-ivory border border-navy/10 text-xs font-medium focus:outline-none focus:border-crimson transition"
+                className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[13px] focus:bg-white focus:outline-none focus:border-maroon transition"
               />
             </div>
 
             <Link
               to="/"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-maroon hover:bg-crimson text-white text-xs font-semibold transition shrink-0"
             >
-              Live Site <FaExternalLinkAlt className="text-[10px]" />
+              Public Site <FaExternalLinkAlt className="text-[10px] text-yellow" />
             </Link>
           </div>
         </header>
@@ -913,29 +954,28 @@ export default function AdminPage() {
                   label="Active Programs"
                   value={metrics.activeEventsCount}
                   sub={`${metrics.publishedAnnCount} published announcements`}
-                  accent="text-crimson"
+                  accent="text-maroon"
                 />
                 <StatCard
-                  label="Open Inquiries"
-                  value={metrics.openInquiriesCount}
-                  sub={`${metrics.activeOfficersCount} active officers`}
-                  accent="text-navy"
+                  label="Organizations"
+                  value={state.organizations.length}
+                  sub={`${metrics.activeOfficersCount} active SSC officers`}
+                  accent="text-slate-900"
                 />
               </div>
 
               <div className="grid lg:grid-cols-12 gap-6">
-                {/* REAL LIVE COUNTS BREAKDOWN */}
-                <div className="lg:col-span-7 bg-white border border-navy/10 rounded-3xl p-6 shadow-card">
+                <div className="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-6">
                     <div>
-                      <h2 className="font-display text-lg font-bold text-navy">
+                      <h2 className="text-base font-bold text-slate-900">
                         Live Content & Operations
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Real-time counts from your active website data
+                        Real-time counts synchronized with public website
                       </p>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+                    <span className="px-3 py-1 rounded-full bg-amber-50 border border-yellow/50 text-amber-800 text-xs font-semibold">
                       ● Live Sync
                     </span>
                   </div>
@@ -949,14 +989,14 @@ export default function AdminPage() {
                       return (
                         <div key={item.label} className="space-y-1.5">
                           <div className="flex justify-between text-xs font-semibold">
-                            <span className="text-navy">{item.label}</span>
-                            <span className="text-crimson font-bold">
+                            <span className="text-slate-700">{item.label}</span>
+                            <span className="text-maroon font-bold">
                               {item.count}
                             </span>
                           </div>
-                          <div className="h-2.5 rounded-full bg-ivory border border-navy/10 overflow-hidden">
+                          <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-crimson to-navy rounded-full transition-all duration-500"
+                              className="h-full bg-maroon rounded-full transition-all duration-500"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -966,32 +1006,31 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* SYSTEM HEALTH */}
-                <div className="lg:col-span-5 bg-white border border-navy/10 rounded-3xl p-6 shadow-card flex flex-col justify-between">
+                <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                   <div>
-                    <h2 className="font-display text-lg font-bold text-navy mb-1">
-                      Website Module Status
+                    <h2 className="text-base font-bold text-slate-900 mb-1">
+                      Platform Module Health
                     </h2>
                     <p className="text-xs text-slate-500 mb-5">
-                      Live components connected to Admin Store
+                      Centralized SSC database connections
                     </p>
 
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                       {[
-                        { name: "Hero & Featured Spotlight", status: "Live Sync" },
-                        { name: "Announcements & SSC News", status: "Live Sync" },
-                        { name: "Events & Programs", status: "Live Sync" },
-                        { name: "Officers Roster", status: "Live Sync" },
+                        { name: "Hero & Featured Spotlight", status: "Active" },
+                        { name: "Announcements & SSC News", status: "Active" },
+                        { name: "Events & Organizations", status: "Active" },
+                        { name: "Projects & Documents", status: "Active" },
                         { name: "Membership & Contact Capture", status: "Active" },
                       ].map((svc, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-xs"
+                          className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs"
                         >
-                          <span className="font-semibold text-navy">
+                          <span className="font-medium text-slate-700">
                             {svc.name}
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">
                             ● {svc.status}
                           </span>
                         </div>
@@ -1006,12 +1045,12 @@ export default function AdminPage() {
           {/* ==================== SITE & HERO ==================== */}
           {tab === "site" && (
             <form onSubmit={handleSiteSave} className="grid lg:grid-cols-2 gap-6">
-              <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4">
-                <h2 className="font-display text-lg font-bold text-navy">
-                  Hero Section Content
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-4">
+                <h2 className="text-base font-bold text-slate-900">
+                  Hero & Identity Content
                 </h2>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                  <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                     Eyebrow Badge
                   </label>
                   <input
@@ -1026,12 +1065,12 @@ export default function AdminPage() {
                         },
                       }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                       Hero Title
                     </label>
                     <input
@@ -1046,11 +1085,11 @@ export default function AdminPage() {
                           },
                         }))
                       }
-                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                       Highlight Word
                     </label>
                     <input
@@ -1065,12 +1104,31 @@ export default function AdminPage() {
                           },
                         }))
                       }
-                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                  <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                    Official Slogan
+                  </label>
+                  <input
+                    type="text"
+                    value={state.siteSettings.slogan || ""}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        siteSettings: {
+                          ...prev.siteSettings,
+                          slogan: e.target.value,
+                        },
+                      }))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                     Hero Subtitle
                   </label>
                   <textarea
@@ -1085,58 +1143,18 @@ export default function AdminPage() {
                         },
                       }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                   />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-                      Academic Year
-                    </label>
-                    <input
-                      type="text"
-                      value={state.siteSettings.academicYear}
-                      onChange={(e) =>
-                        setState((prev) => ({
-                          ...prev,
-                          siteSettings: {
-                            ...prev.siteSettings,
-                            academicYear: e.target.value,
-                          },
-                        }))
-                      }
-                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-                      Council Badge
-                    </label>
-                    <input
-                      type="text"
-                      value={state.siteSettings.councilBadge}
-                      onChange={(e) =>
-                        setState((prev) => ({
-                          ...prev,
-                          siteSettings: {
-                            ...prev.siteSettings,
-                            councilBadge: e.target.value,
-                          },
-                        }))
-                      }
-                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
-                    />
-                  </div>
                 </div>
               </div>
 
-              <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4 flex flex-col justify-between">
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-4 flex flex-col justify-between">
                 <div className="space-y-4">
-                  <h2 className="font-display text-lg font-bold text-navy">
+                  <h2 className="text-base font-bold text-slate-900">
                     Featured Event Spotlight
                   </h2>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                       Event Title
                     </label>
                     <input
@@ -1151,12 +1169,12 @@ export default function AdminPage() {
                           },
                         }))
                       }
-                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                         Display Date
                       </label>
                       <input
@@ -1171,12 +1189,12 @@ export default function AdminPage() {
                             },
                           }))
                         }
-                        className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-                        Countdown Target (ISO)
+                      <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                        Countdown Target
                       </label>
                       <input
                         type="text"
@@ -1190,12 +1208,12 @@ export default function AdminPage() {
                             },
                           }))
                         }
-                        className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                       Description
                     </label>
                     <textarea
@@ -1210,16 +1228,16 @@ export default function AdminPage() {
                           },
                         }))
                       }
-                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                     />
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-crimson hover:bg-navy text-yellow font-bold py-3.5 rounded-full text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition"
+                  className="w-full bg-maroon hover:bg-crimson text-white font-semibold py-3 rounded-xl text-[13px] flex items-center justify-center gap-2 transition"
                 >
-                  <FaSave /> Save & Apply to Live Website
+                  <FaSave className="text-yellow" /> Save & Apply to Public Site
                 </button>
               </div>
             </form>
@@ -1230,37 +1248,37 @@ export default function AdminPage() {
             <div className="grid lg:grid-cols-12 gap-6">
               <form
                 onSubmit={addAnnouncement}
-                className="lg:col-span-4 bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4 h-fit"
+                className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-3.5 h-fit"
               >
-                <h2 className="font-display text-lg font-bold text-navy">
+                <h2 className="text-base font-bold text-slate-900">
                   Publish Announcement
                 </h2>
                 <input
                   type="text"
-                  placeholder="Title"
+                  placeholder="Title *"
                   value={newAnn.title}
                   onChange={(e) =>
                     setNewAnn({ ...newAnn, title: e.target.value })
                   }
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <input
                   type="text"
-                  placeholder="Date (e.g. March 25, 2026)"
+                  placeholder="Date (e.g. March 25, 2026) *"
                   value={newAnn.date}
                   onChange={(e) =>
                     setNewAnn({ ...newAnn, date: e.target.value })
                   }
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <select
                   value={newAnn.category}
                   onChange={(e) =>
                     setNewAnn({ ...newAnn, category: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 >
                   <option>SSC News</option>
                   <option>Featured Event</option>
@@ -1274,13 +1292,13 @@ export default function AdminPage() {
                     setNewAnn({ ...newAnn, description: e.target.value })
                   }
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <button
                   type="submit"
-                  className="w-full bg-crimson hover:bg-navy text-yellow font-bold py-3 rounded-full text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition"
+                  className="w-full bg-maroon hover:bg-crimson text-white font-semibold py-2.5 rounded-xl text-[13px] flex items-center justify-center gap-2 transition"
                 >
-                  <FaPlus /> Publish
+                  <FaPlus className="text-yellow" /> Publish
                 </button>
               </form>
 
@@ -1288,7 +1306,7 @@ export default function AdminPage() {
                 {state.announcements.map((a) => (
                   <div
                     key={a.id}
-                    className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card"
+                    className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm"
                   >
                     {editingAnnId === a.id ? (
                       <div className="space-y-3">
@@ -1302,7 +1320,7 @@ export default function AdminPage() {
                                 title: e.target.value,
                               })
                             }
-                            className="px-3.5 py-2 rounded-xl bg-ivory border border-navy/15 text-sm font-bold"
+                            className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[14px] font-semibold"
                           />
                           <input
                             type="text"
@@ -1313,7 +1331,7 @@ export default function AdminPage() {
                                 date: e.target.value,
                               })
                             }
-                            className="px-3.5 py-2 rounded-xl bg-ivory border border-navy/15 text-sm"
+                            className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[14px]"
                           />
                         </div>
                         <textarea
@@ -1325,18 +1343,18 @@ export default function AdminPage() {
                               description: e.target.value,
                             })
                           }
-                          className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-navy/15 text-sm"
+                          className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[14px]"
                         />
                         <div className="flex gap-2 justify-end">
                           <button
                             onClick={() => setEditingAnnId(null)}
-                            className="px-4 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold"
+                            className="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={() => saveEditAnnouncement(a.id)}
-                            className="px-4 py-1.5 rounded-full bg-crimson text-yellow text-xs font-bold flex items-center gap-1.5"
+                            className="px-3.5 py-1.5 rounded-xl bg-maroon text-white text-xs font-semibold flex items-center gap-1.5"
                           >
                             <FaSave /> Save
                           </button>
@@ -1345,25 +1363,25 @@ export default function AdminPage() {
                     ) : (
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <span className="px-2.5 py-0.5 rounded-full bg-navy/10 text-navy text-[10px] font-bold uppercase">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="px-2.5 py-0.5 rounded-lg bg-amber-50 border border-yellow/40 text-amber-800 text-[11px] font-semibold">
                               {a.category}
                             </span>
                             <span className="text-xs text-slate-500">
                               {a.date}
                             </span>
                           </div>
-                          <h3 className="font-display text-lg font-bold text-navy">
+                          <h3 className="text-base font-bold text-slate-900">
                             {a.title}
                           </h3>
-                          <p className="text-sm text-slate-600 mt-1">
+                          <p className="text-[14px] text-slate-600 mt-1">
                             {a.description}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => toggleAnnouncementStatus(a.id)}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                               a.status === "Published"
                                 ? "bg-emerald-50 text-emerald-700"
                                 : "bg-amber-50 text-amber-700"
@@ -1377,14 +1395,14 @@ export default function AdminPage() {
                               setEditAnnDraft({ ...a });
                             }}
                             aria-label="Edit Announcement"
-                            className="w-8 h-8 rounded-full bg-navy/10 text-navy hover:bg-navy hover:text-yellow flex items-center justify-center transition"
+                            className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 hover:bg-maroon hover:text-white flex items-center justify-center transition"
                           >
                             <FaEdit className="text-xs" />
                           </button>
                           <button
                             onClick={() => deleteAnnouncement(a.id)}
                             aria-label="Delete Announcement"
-                            className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
+                            className="w-8 h-8 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
                           >
                             <FaTrash className="text-xs" />
                           </button>
@@ -1402,20 +1420,20 @@ export default function AdminPage() {
             <div className="grid lg:grid-cols-12 gap-6">
               <form
                 onSubmit={addEvent}
-                className="lg:col-span-4 bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4 h-fit"
+                className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-3.5 h-fit"
               >
-                <h2 className="font-display text-lg font-bold text-navy">
+                <h2 className="text-base font-bold text-slate-900">
                   Add SSC Event
                 </h2>
                 <input
                   type="text"
-                  placeholder="Event Title"
+                  placeholder="Event Title *"
                   value={newEvt.title}
                   onChange={(e) =>
                     setNewEvt({ ...newEvt, title: e.target.value })
                   }
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <input
                   type="text"
@@ -1424,14 +1442,14 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setNewEvt({ ...newEvt, date: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <select
                   value={newEvt.status}
                   onChange={(e) =>
                     setNewEvt({ ...newEvt, status: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 >
                   <option>Upcoming</option>
                   <option>Ongoing</option>
@@ -1445,13 +1463,13 @@ export default function AdminPage() {
                     setNewEvt({ ...newEvt, description: e.target.value })
                   }
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <button
                   type="submit"
-                  className="w-full bg-crimson hover:bg-navy text-yellow font-bold py-3 rounded-full text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition"
+                  className="w-full bg-maroon hover:bg-crimson text-white font-semibold py-2.5 rounded-xl text-[13px] flex items-center justify-center gap-2 transition"
                 >
-                  <FaPlus /> Create Event
+                  <FaPlus className="text-yellow" /> Create Event
                 </button>
               </form>
 
@@ -1459,7 +1477,7 @@ export default function AdminPage() {
                 {state.events.map((ev) => (
                   <div
                     key={ev.id}
-                    className="bg-white border border-navy/10 rounded-3xl p-5 shadow-card flex flex-col justify-between gap-4"
+                    className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4"
                   >
                     {editingEvtId === ev.id ? (
                       <div className="space-y-3">
@@ -1472,7 +1490,7 @@ export default function AdminPage() {
                               title: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-xl bg-ivory border border-navy/15 text-sm font-bold"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[14px] font-semibold"
                         />
                         <input
                           type="text"
@@ -1483,7 +1501,7 @@ export default function AdminPage() {
                               date: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-xl bg-ivory border border-navy/15 text-xs"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                         />
                         <textarea
                           rows="3"
@@ -1494,18 +1512,18 @@ export default function AdminPage() {
                               description: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-xl bg-ivory border border-navy/15 text-xs"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={() => setEditingEvtId(null)}
-                            className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold"
+                            className="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={() => saveEditEvent(ev.id)}
-                            className="px-3 py-1.5 rounded-full bg-crimson text-yellow text-xs font-bold flex items-center gap-1"
+                            className="px-3 py-1.5 rounded-xl bg-maroon text-white text-xs font-semibold flex items-center gap-1"
                           >
                             <FaSave /> Save
                           </button>
@@ -1515,7 +1533,7 @@ export default function AdminPage() {
                       <>
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-2">
-                            <span className="text-xs font-bold text-crimson">
+                            <span className="text-xs font-semibold text-maroon">
                               {ev.date}
                             </span>
                             <select
@@ -1523,33 +1541,33 @@ export default function AdminPage() {
                               onChange={(e) =>
                                 updateEventStatus(ev.id, e.target.value)
                               }
-                              className="text-xs font-bold px-2.5 py-1 rounded-full bg-ivory border border-navy/10"
+                              className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200"
                             >
                               <option>Upcoming</option>
                               <option>Ongoing</option>
                               <option>Completed</option>
                             </select>
                           </div>
-                          <h3 className="font-display text-lg font-bold text-navy">
+                          <h3 className="text-base font-bold text-slate-900">
                             {ev.title}
                           </h3>
-                          <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                          <p className="text-[13px] text-slate-600 mt-1.5 leading-relaxed">
                             {ev.description}
                           </p>
                         </div>
-                        <div className="flex justify-end gap-3">
+                        <div className="flex justify-end gap-3 pt-2 border-t border-slate-100">
                           <button
                             onClick={() => {
                               setEditingEvtId(ev.id);
                               setEditEvtDraft({ ...ev });
                             }}
-                            className="text-xs font-semibold text-navy hover:underline flex items-center gap-1"
+                            className="text-xs font-semibold text-slate-700 hover:text-maroon flex items-center gap-1"
                           >
                             <FaEdit className="text-[10px]" /> Edit
                           </button>
                           <button
                             onClick={() => deleteEvent(ev.id)}
-                            className="text-xs font-semibold text-crimson hover:underline flex items-center gap-1"
+                            className="text-xs font-semibold text-maroon hover:underline flex items-center gap-1"
                           >
                             <FaTrash className="text-[10px]" /> Remove
                           </button>
@@ -1567,30 +1585,30 @@ export default function AdminPage() {
             <div className="grid lg:grid-cols-12 gap-6">
               <form
                 onSubmit={addOfficer}
-                className="lg:col-span-4 bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4 h-fit"
+                className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-3.5 h-fit"
               >
-                <h2 className="font-display text-lg font-bold text-navy">
+                <h2 className="text-base font-bold text-slate-900">
                   Add Council Member
                 </h2>
                 <input
                   type="text"
-                  placeholder="Full Name"
+                  placeholder="Full Name *"
                   value={newOfficer.name}
                   onChange={(e) =>
                     setNewOfficer({ ...newOfficer, name: e.target.value })
                   }
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <input
                   type="text"
-                  placeholder="Position / Role"
+                  placeholder="Position / Role *"
                   value={newOfficer.role}
                   onChange={(e) =>
                     setNewOfficer({ ...newOfficer, role: e.target.value })
                   }
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <input
                   type="text"
@@ -1599,23 +1617,23 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setNewOfficer({ ...newOfficer, photo: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 />
                 <select
                   value={newOfficer.type}
                   onChange={(e) =>
                     setNewOfficer({ ...newOfficer, type: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[14px] focus:bg-white focus:outline-none focus:border-maroon"
                 >
                   <option>Officer</option>
                   <option>Adviser</option>
                 </select>
                 <button
                   type="submit"
-                  className="w-full bg-crimson hover:bg-navy text-yellow font-bold py-3 rounded-full text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition"
+                  className="w-full bg-maroon hover:bg-crimson text-white font-semibold py-2.5 rounded-xl text-[13px] flex items-center justify-center gap-2 transition"
                 >
-                  <FaPlus /> Add Member
+                  <FaPlus className="text-yellow" /> Add Member
                 </button>
               </form>
 
@@ -1623,7 +1641,7 @@ export default function AdminPage() {
                 {filteredOfficers.map((o) => (
                   <div
                     key={o.id}
-                    className="bg-white border border-navy/10 rounded-2xl p-5 shadow-card"
+                    className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm"
                   >
                     {editingOfficerId === o.id ? (
                       <div className="space-y-2.5">
@@ -1636,7 +1654,7 @@ export default function AdminPage() {
                               name: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-1.5 rounded-xl bg-ivory border border-navy/15 text-xs font-bold"
+                          className="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
                         />
                         <input
                           type="text"
@@ -1647,18 +1665,18 @@ export default function AdminPage() {
                               role: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-1.5 rounded-xl bg-ivory border border-navy/15 text-xs"
+                          className="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={() => setEditingOfficerId(null)}
-                            className="px-3 py-1 rounded-full bg-slate-100 text-xs font-bold"
+                            className="px-3 py-1 rounded-xl bg-slate-100 text-xs font-semibold"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={() => saveEditOfficer(o.id)}
-                            className="px-3 py-1 rounded-full bg-crimson text-yellow text-xs font-bold flex items-center gap-1"
+                            className="px-3 py-1 rounded-xl bg-maroon text-white text-xs font-semibold flex items-center gap-1"
                           >
                             <FaSave /> Save
                           </button>
@@ -1667,20 +1685,20 @@ export default function AdminPage() {
                     ) : (
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-bold text-sm text-navy truncate">
+                          <p className="font-bold text-[14px] text-slate-900 truncate">
                             {o.name}
                           </p>
-                          <p className="text-xs text-crimson font-semibold truncate">
+                          <p className="text-xs text-maroon font-semibold truncate">
                             {o.role}
                           </p>
-                          <span className="inline-block mt-1.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-ivory border border-navy/10 text-slate-600">
+                          <span className="inline-block mt-1.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">
                             {o.type}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={() => toggleOfficerActive(o.id)}
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold ${
                               o.active
                                 ? "bg-emerald-50 text-emerald-700"
                                 : "bg-slate-100 text-slate-500"
@@ -1694,14 +1712,14 @@ export default function AdminPage() {
                               setEditOfficerDraft({ ...o });
                             }}
                             aria-label="Edit Officer"
-                            className="w-8 h-8 rounded-full bg-navy/10 text-navy hover:bg-navy hover:text-yellow flex items-center justify-center transition"
+                            className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 hover:bg-maroon hover:text-white flex items-center justify-center transition"
                           >
                             <FaEdit className="text-xs" />
                           </button>
                           <button
                             onClick={() => deleteOfficer(o.id)}
                             aria-label="Remove Officer"
-                            className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
+                            className="w-8 h-8 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
                           >
                             <FaTrash className="text-xs" />
                           </button>
@@ -1723,10 +1741,10 @@ export default function AdminPage() {
                     <button
                       key={f}
                       onClick={() => setMemberFilter(f)}
-                      className={`px-4 py-2 rounded-full text-xs font-bold transition ${
+                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
                         memberFilter === f
-                          ? "bg-crimson text-yellow"
-                          : "bg-white border border-navy/10 text-navy hover:bg-navy/5"
+                          ? "bg-maroon text-white"
+                          : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
                       }`}
                     >
                       {f}
@@ -1737,28 +1755,28 @@ export default function AdminPage() {
                 <button
                   onClick={exportMembersCSV}
                   disabled={state.memberships.length === 0}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition disabled:opacity-40"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-maroon hover:bg-crimson text-white text-xs font-semibold transition disabled:opacity-40"
                 >
-                  <FaDownload className="text-[11px]" /> Export CSV
+                  <FaDownload className="text-[11px] text-yellow" /> Export CSV
                 </button>
               </div>
 
-              <div className="bg-white border border-navy/10 rounded-3xl shadow-card overflow-hidden">
+              <div className="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
                 {filteredMembers.length === 0 ? (
                   <div className="p-12 text-center">
-                    <FaIdBadge className="text-4xl text-navy/20 mx-auto mb-3" />
-                    <p className="font-display text-lg font-bold text-navy">
+                    <FaIdBadge className="text-4xl text-slate-300 mx-auto mb-3" />
+                    <p className="text-base font-bold text-slate-800">
                       No Membership Submissions Yet
                     </p>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-[13px] text-slate-500 mt-1">
                       Real student membership uploads from the website will appear here automatically.
                     </p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-sm">
+                    <table className="w-full text-left border-collapse text-[13px]">
                       <thead>
-                        <tr className="bg-ivory border-b border-navy/10 text-[11px] uppercase tracking-wider text-slate-500">
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
                           <th className="py-3.5 px-5">Student & USN</th>
                           <th className="py-3.5 px-4">Program & Year</th>
                           <th className="py-3.5 px-4">Payment Details</th>
@@ -1767,43 +1785,47 @@ export default function AdminPage() {
                           <th className="py-3.5 px-5 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-navy/10">
+                      <tbody className="divide-y divide-slate-100">
                         {filteredMembers.map((m) => (
-                          <tr key={m.id} className="hover:bg-ivory/60 transition">
+                          <tr key={m.id} className="hover:bg-slate-50/80 transition">
                             <td className="py-3.5 px-5">
-                              <p className="font-bold text-navy">
+                              <p className="font-semibold text-slate-900">
                                 {m.studentName}
                               </p>
                               <p className="text-xs text-slate-500">
                                 USN: {m.studentId}
                               </p>
                               {m.email && (
-                                <p className="text-[11px] text-crimson">
+                                <p className="text-[11px] text-maroon">
                                   {m.email}
                                 </p>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 text-xs">
-                              <p className="font-bold text-navy">{m.program}</p>
-                              <p className="text-slate-500">{m.yearLevel || "—"}</p>
+                            <td className="py-3.5 px-4">
+                              <p className="font-semibold text-slate-800">
+                                {m.program}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {m.yearLevel || "—"}
+                              </p>
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-slate-600">
-                              <p className="font-bold text-navy">
+                            <td className="py-3.5 px-4 text-slate-600">
+                              <p className="font-semibold text-slate-800">
                                 {m.method} • ₱{m.amount}
                               </p>
                               {m.method === "GCash" && m.gcashName && (
-                                <p className="text-[11px]">
+                                <p className="text-xs">
                                   {m.gcashName} ({m.gcashNumber})
                                 </p>
                               )}
-                              <p className="font-mono text-[11px] text-slate-500">
+                              <p className="font-mono text-xs text-slate-500">
                                 Ref: {m.reference}
                               </p>
                             </td>
                             <td className="py-3.5 px-4 text-xs text-slate-500">
                               <p>{m.paymentDateTime || m.submittedAt}</p>
                               {m.proofName && (
-                                <p className="text-[11px] text-navy font-medium truncate max-w-[140px]">
+                                <p className="text-slate-700 font-medium truncate max-w-[140px]">
                                   📎 {m.proofName}
                                 </p>
                               )}
@@ -1818,7 +1840,7 @@ export default function AdminPage() {
                                     updateMembershipStatus(m.id, "Approved")
                                   }
                                   title="Approve"
-                                  className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition"
+                                  className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition"
                                 >
                                   <FaCheck className="text-xs" />
                                 </button>
@@ -1827,7 +1849,7 @@ export default function AdminPage() {
                                     updateMembershipStatus(m.id, "Rejected")
                                   }
                                   title="Reject"
-                                  className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
+                                  className="w-8 h-8 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white flex items-center justify-center transition"
                                 >
                                   <FaBan className="text-xs" />
                                 </button>
@@ -1851,10 +1873,10 @@ export default function AdminPage() {
                   <button
                     key={f}
                     onClick={() => setInquiryFilter(f)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold transition ${
+                    className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
                       inquiryFilter === f
-                        ? "bg-crimson text-yellow"
-                        : "bg-white border border-navy/10 text-navy hover:bg-navy/5"
+                        ? "bg-maroon text-white"
+                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >
                     {f}
@@ -1863,12 +1885,12 @@ export default function AdminPage() {
               </div>
 
               {filteredInquiries.length === 0 ? (
-                <div className="bg-white border border-navy/10 rounded-3xl p-12 text-center shadow-card">
-                  <FaInbox className="text-4xl text-navy/20 mx-auto mb-3" />
-                  <p className="font-display text-lg font-bold text-navy">
+                <div className="bg-white border border-slate-200/90 rounded-2xl p-12 text-center shadow-sm">
+                  <FaInbox className="text-4xl text-slate-300 mx-auto mb-3" />
+                  <p className="text-base font-bold text-slate-800">
                     No Student Inquiries Yet
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-[13px] text-slate-500 mt-1">
                     Messages submitted through the website Contact form will appear here.
                   </p>
                 </div>
@@ -1877,12 +1899,12 @@ export default function AdminPage() {
                   {filteredInquiries.map((inq) => (
                     <div
                       key={inq.id}
-                      className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div>
                         <div className="flex items-center gap-2.5 mb-1.5">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${
                               inq.status === "Open"
                                 ? "bg-amber-50 text-amber-700"
                                 : "bg-emerald-50 text-emerald-700"
@@ -1894,10 +1916,10 @@ export default function AdminPage() {
                             {inq.date} • {inq.sender} ({inq.email})
                           </span>
                         </div>
-                        <h3 className="font-display text-lg font-bold text-navy">
+                        <h3 className="text-base font-bold text-slate-900">
                           {inq.subject}
                         </h3>
-                        <p className="text-sm text-slate-600 mt-1">
+                        <p className="text-[14px] text-slate-600 mt-1">
                           {inq.message}
                         </p>
                       </div>
@@ -1907,13 +1929,13 @@ export default function AdminPage() {
                           href={`mailto:${inq.email}?subject=Re: ${encodeURIComponent(
                             inq.subject
                           )}`}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-maroon hover:bg-crimson text-white text-xs font-semibold transition"
                         >
-                          <FaEnvelope className="text-[11px]" /> Reply
+                          <FaEnvelope className="text-[11px] text-yellow" /> Reply
                         </a>
                         <button
                           onClick={() => toggleInquiryStatus(inq.id)}
-                          className="px-4 py-2 rounded-full bg-ivory border border-navy/15 text-navy text-xs font-bold hover:bg-emerald-50 hover:text-emerald-700 transition"
+                          className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-semibold transition"
                         >
                           {inq.status === "Open" ? "Mark Resolved" : "Reopen"}
                         </button>
@@ -1925,37 +1947,25 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* ==================== ORGANIZATIONS ==================== */}
+          {/* ==================== MODULES ==================== */}
           {tab === "organizations" && (
             <OrganizationsModule state={state} commitState={commitState} />
           )}
-
-          {/* ==================== PROJECTS ==================== */}
           {tab === "projects" && (
             <ProjectsModule state={state} commitState={commitState} />
           )}
-
-          {/* ==================== DOCUMENTS ==================== */}
           {tab === "documents" && (
             <DocumentsModule state={state} commitState={commitState} />
           )}
-
-          {/* ==================== GALLERY ==================== */}
           {tab === "gallery" && (
             <GalleryModule state={state} commitState={commitState} />
           )}
-
-          {/* ==================== PROPOSALS ==================== */}
           {tab === "proposals" && (
             <ProposalsModule state={state} commitState={commitState} />
           )}
-
-          {/* ==================== FINANCE ==================== */}
           {tab === "finance" && (
             <FinanceModule state={state} commitState={commitState} />
           )}
-
-          {/* ==================== RBAC & AUDIT ==================== */}
           {tab === "rbac" && (
             <RbacAndLogsModule state={state} commitState={commitState} mode="rbac" />
           )}
@@ -1966,31 +1976,31 @@ export default function AdminPage() {
           {/* ==================== SETTINGS ==================== */}
           {tab === "settings" && (
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4">
-                <h2 className="font-display text-xl font-bold text-navy">
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-4">
+                <h2 className="text-base font-bold text-slate-900">
                   Data Backup & Export
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-[14px] text-slate-600">
                   Download a complete JSON snapshot of your live site settings, announcements, events, officers, and submissions.
                 </p>
                 <button
                   onClick={exportJSONBackup}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-maroon hover:bg-crimson text-white text-xs font-semibold transition"
                 >
-                  <FaDownload /> Download JSON Backup
+                  <FaDownload className="text-yellow" /> Download JSON Backup
                 </button>
               </div>
 
-              <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4">
-                <h2 className="font-display text-xl font-bold text-crimson">
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-4">
+                <h2 className="text-base font-bold text-maroon">
                   Restore Workspace Defaults
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-[14px] text-slate-600">
                   Restore all site content back to the original SSC–FORTIS defaults and clear local submissions.
                 </p>
                 <button
                   onClick={handleReset}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white text-xs font-bold transition"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-maroon/10 text-maroon hover:bg-maroon hover:text-white text-xs font-semibold transition"
                 >
                   <FaRedo /> Reset to Defaults
                 </button>
@@ -2009,11 +2019,11 @@ export default function AdminPage() {
 
 function StatCard({ label, value, sub, accent }) {
   return (
-    <div className="bg-white border border-navy/10 rounded-3xl p-5 shadow-card">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
         {label}
       </p>
-      <p className={`font-display text-2xl sm:text-3xl font-extrabold mt-2 ${accent}`}>
+      <p className={`text-2xl sm:text-[26px] font-bold mt-2 ${accent}`}>
         {value}
       </p>
       <p className="text-xs text-slate-500 mt-1">{sub}</p>
@@ -2026,11 +2036,11 @@ function StatusBadge({ status }) {
     status === "Approved"
       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
       : status === "Rejected"
-      ? "bg-crimson/10 text-crimson border-crimson/20"
+      ? "bg-maroon/10 text-maroon border-maroon/20"
       : "bg-amber-50 text-amber-700 border-amber-200";
   return (
     <span
-      className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold border ${styles}`}
+      className={`inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${styles}`}
     >
       {status}
     </span>
