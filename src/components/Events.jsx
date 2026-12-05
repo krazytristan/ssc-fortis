@@ -1,57 +1,12 @@
 import { motion } from "framer-motion";
 import { FaCalendarAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { useState } from "react";
-
-/* ================= EVENTS DATA ================= */
-
-const events = [
-  {
-    title: "Local Sportfest",
-    date: "To Be Announced",
-    description:
-      "A campus-wide sports celebration promoting teamwork, school spirit, and healthy competition among students.",
-  },
-  {
-    title: "AMA Summit 2026",
-    date: "To Be Announced",
-    description:
-      "Flagship leadership summit with keynote speakers and interactive workshops.",
-  },
-  {
-    title: "Tree Planting Program",
-    date: "To Be Announced",
-    description:
-      "Annual environmental initiative promoting sustainability and community engagement.",
-  },
-  {
-    title: "MR & MS ECO Global",
-    date: "To Be Announced",
-    description:
-      "Values-driven pageant advocating SDGs, environmental awareness, and youth leadership.",
-  },
-  {
-    title: "Project ACE",
-    date: "Ongoing",
-    description:
-      "Assistant Care with Excellence (ACE) is an SSC-led student support initiative focused on academic assistance, peer mentoring, and student welfare.",
-  },
-  {
-    title: "SSC Printing Services",
-    date: "Ongoing",
-    description:
-      "Affordable and student-friendly printing services provided by the SSC to support academic and organizational needs.",
-  },
-  {
-    title: "hAMAgsikan",
-    date: "To Be Announced",
-    description:
-      "A cultural and arts-centered program celebrating Filipino creativity, music, spoken word, and campus talent.",
-  },
-];
+import { useSiteStore } from "../utils/adminStore";
 
 /* ================= COMPONENT ================= */
 
 export default function Events() {
+  const { events } = useSiteStore();
   const [showMore, setShowMore] = useState(false);
 
   const visibleEvents = showMore ? events : events.slice(0, 4);

@@ -1,20 +1,30 @@
-// Shared Admin Store (localStorage-backed for live management & monitoring)
+// Live Site & Admin Store (localStorage-backed, zero dummy/fake records)
+import { useState, useEffect } from "react";
 
-const STORAGE_KEY = "ssc_fortis_admin_state_v1";
+const STORAGE_KEY = "ssc_fortis_live_store_v2";
+export const STORE_EVENT = "ssc-store-updated";
 
-export const DEFAULT_ADMIN_STATE = {
+export const DEFAULT_SITE_STATE = {
+  siteSettings: {
+    eyebrow: "AMA Computer College Lipa • SSC–FORTIS",
+    heroTitle: "Supreme Student",
+    heroHighlight: "Council",
+    heroSubtitle:
+      "Empowering student leaders, promoting community involvement, and making campus life unforgettable.",
+    academicYear: "Academic Year 2025–2026",
+    councilBadge: "FORTIS",
+    contactEmail: "sscfortis@gmail.com",
+  },
+  featuredEvent: {
+    title: "Educational Tour 2026",
+    date: "March 12, 2026",
+    targetDate: "2026-03-12T04:30:00",
+    description:
+      "Students will visit PAGASA, BSP Money Museum, Mall of Asia and Enchanted Kingdom.",
+  },
   announcements: [
     {
       id: "ann-1",
-      title: "Educational Tour 2026",
-      date: "March 12, 2026",
-      category: "Featured Event",
-      status: "Published",
-      description:
-        "Students will visit PAGASA, BSP Money Museum, Mall of Asia and Enchanted Kingdom.",
-    },
-    {
-      id: "ann-2",
       title: "LinTECH na FEB-Ibig 2.0",
       date: "February 12, 2026",
       category: "SSC News",
@@ -23,11 +33,11 @@ export const DEFAULT_ADMIN_STATE = {
         "Celebrating innovation and creativity through competitions and booths.",
     },
     {
-      id: "ann-3",
+      id: "ann-2",
       title: "SSC Consultation",
       date: "March 20, 2026",
       category: "SSC News",
-      status: "Scheduled",
+      status: "Published",
       description: "Open discussion between SSC officers and students.",
     },
   ],
@@ -89,136 +99,219 @@ export const DEFAULT_ADMIN_STATE = {
         "A cultural and arts-centered program celebrating Filipino creativity, music, spoken word, and campus talent.",
     },
   ],
-  memberships: [
-    {
-      id: "MEM-2026-014",
-      studentName: "Alyssa Mae Villanueva",
-      studentId: "2023-00412",
-      program: "BSIT",
-      amount: 100,
-      method: "GCash",
-      reference: "GC-99481203",
-      submittedAt: "2026-03-04 09:42 AM",
-      status: "Pending",
-    },
-    {
-      id: "MEM-2026-013",
-      studentName: "Marco Paolo Mendoza",
-      studentId: "2024-00189",
-      program: "BSCS",
-      amount: 100,
-      method: "GCash",
-      reference: "GC-99478821",
-      submittedAt: "2026-03-04 08:15 AM",
-      status: "Pending",
-    },
-    {
-      id: "MEM-2026-012",
-      studentName: "Clarisse Joy Bautista",
-      studentId: "2022-00754",
-      program: "BSBA",
-      amount: 100,
-      method: "GCash",
-      reference: "GC-99465110",
-      submittedAt: "2026-03-03 04:20 PM",
-      status: "Approved",
-    },
-    {
-      id: "MEM-2026-011",
-      studentName: "Rafael Miguel Santos",
-      studentId: "2023-00501",
-      program: "BSCpE",
-      amount: 100,
-      method: "GCash",
-      reference: "GC-99451092",
-      submittedAt: "2026-03-03 01:05 PM",
-      status: "Approved",
-    },
-    {
-      id: "MEM-2026-010",
-      studentName: "Tricia Nicole Reyes",
-      studentId: "2024-00328",
-      program: "BSIT",
-      amount: 100,
-      method: "GCash",
-      reference: "GC-99430918",
-      submittedAt: "2026-03-02 03:48 PM",
-      status: "Rejected",
-    },
-  ],
   officers: [
-    { id: "off-1", name: "Mr. Tristan Jorge Cuartero", role: "Adviser", type: "Adviser", active: true },
-    { id: "off-2", name: "John Mark M. Espiritu", role: "President", type: "Officer", active: true },
-    { id: "off-3", name: "Regine Suarez Candido", role: "Internal Vice President", type: "Officer", active: true },
-    { id: "off-4", name: "Kathleen Thea D. Recede", role: "External Vice President", type: "Officer", active: true },
-    { id: "off-5", name: "Vanessa Mendoza Sangalang", role: "Secretary", type: "Officer", active: true },
-    { id: "off-6", name: "Kathryne Anne Garcia Sapon", role: "Treasurer | Auditor", type: "Officer", active: true },
-    { id: "off-7", name: "Nadine G. De Guzman", role: "Board of Director", type: "Officer", active: true },
-    { id: "off-8", name: "Marvin Paul Orozco", role: "Board of Director", type: "Officer", active: true },
-    { id: "off-9", name: "Benji Alurin Maquiñana", role: "Committee Head – GAD", type: "Officer", active: true },
-    { id: "off-10", name: "Rodolfo C. Guce III", role: "Committee Head – Health & Sports", type: "Officer", active: true },
-    { id: "off-11", name: "Charles Lois Neil Tan Viñalon", role: "Committee Head – Tech Ops", type: "Officer", active: true },
-    { id: "off-12", name: "Bejay Allen G. Macatangay", role: "Committee Head – Tech Ops", type: "Officer", active: true },
-    { id: "off-13", name: "Florencio John B. Fonte III", role: "Graphic Designer / Layout", type: "Officer", active: true },
+    {
+      id: "off-1",
+      name: "Mr. Tristan Jorge Cuartero",
+      role: "Adviser",
+      photo: "assets/adviser.jpg",
+      type: "Adviser",
+      active: true,
+    },
+    {
+      id: "off-2",
+      name: "John Mark M. Espiritu",
+      role: "President",
+      photo: "assets/JohnMark.JPG",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-3",
+      name: "Regine Suarez Candido",
+      role: "Internal Vice President",
+      photo: "assets/Suarez.JPG",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-4",
+      name: "Kathleen Thea D. Recede",
+      role: "External Vice President",
+      photo: "assets/kthea.jpg",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-5",
+      name: "Vanessa Mendoza Sangalang",
+      role: "Secretary",
+      photo: "assets/vanessa.jpg",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-6",
+      name: "Kathryne Anne Garcia Sapon",
+      role: "Treasurer | Auditor",
+      photo: "assets/Kathsapon.JPG",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-7",
+      name: "Nadine G. De Guzman",
+      role: "Board of Director",
+      photo: "assets/nadine.jpg",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-8",
+      name: "Marvin Paul Orozco",
+      role: "Board of Director",
+      photo: "assets/marvin.jpg",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-9",
+      name: "Benji Alurin Maquiñana",
+      role: "Committee Head – GAD",
+      photo: "assets/benji.jpg",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-10",
+      name: "Rodolfo C. Guce III",
+      role: "Committee Head – Health & Sports",
+      photo: "assets/dither.JPG",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-11",
+      name: "Charles Lois Neil Tan Viñalon",
+      role: "Committee Head – Tech Ops",
+      photo: "assets/CharlesLois.JPG",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-12",
+      name: "Bejay Allen G. Macatangay",
+      role: "Committee Head – Tech Ops",
+      photo: "assets/bejay.jpg",
+      type: "Officer",
+      active: true,
+    },
+    {
+      id: "off-13",
+      name: "Florencio John B. Fonte III",
+      role: "Graphic Designer / Layout",
+      photo: "assets/fonte.jpg",
+      type: "Officer",
+      active: true,
+    },
   ],
-  inquiries: [
-    {
-      id: "INQ-104",
-      sender: "Hannah Patricia Cruz",
-      email: "hannah.cruz@ama.edu.ph",
-      subject: "Educational Tour 2026 Waiver Form",
-      message: "Good day! Where can we submit the signed parent consent form for the March 12 tour?",
-      date: "2026-03-04",
-      status: "Open",
-    },
-    {
-      id: "INQ-103",
-      sender: "Kevin Andrei Lim",
-      email: "kevin.lim@ama.edu.ph",
-      subject: "SSC Printing Services Turnaround",
-      message: "Is same-day printing available for 40 pages before 2:00 PM?",
-      date: "2026-03-03",
-      status: "Open",
-    },
-    {
-      id: "INQ-102",
-      sender: "Bianca Sofia Torres",
-      email: "bianca.torres@ama.edu.ph",
-      subject: "Project ACE Peer Mentoring",
-      message: "Interested in volunteering as a peer mentor for Programming 1.",
-      date: "2026-03-01",
-      status: "Resolved",
-    },
-  ],
+  // Real student submissions only (starts empty, no dummy records)
+  memberships: [],
+  inquiries: [],
 };
 
 export function loadAdminState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_ADMIN_STATE;
+    if (!raw) return DEFAULT_SITE_STATE;
     const parsed = JSON.parse(raw);
     return {
-      ...DEFAULT_ADMIN_STATE,
+      ...DEFAULT_SITE_STATE,
       ...parsed,
+      siteSettings: {
+        ...DEFAULT_SITE_STATE.siteSettings,
+        ...(parsed.siteSettings || {}),
+      },
+      featuredEvent: {
+        ...DEFAULT_SITE_STATE.featuredEvent,
+        ...(parsed.featuredEvent || {}),
+      },
     };
   } catch {
-    return DEFAULT_ADMIN_STATE;
+    return DEFAULT_SITE_STATE;
   }
 }
 
 export function saveAdminState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.dispatchEvent(new CustomEvent(STORE_EVENT));
   } catch (err) {
-    console.error("Failed to save admin state", err);
+    console.error("Failed to save store state", err);
   }
 }
 
 export function resetAdminState() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new CustomEvent(STORE_EVENT));
   } catch {
     // ignore
   }
-  return DEFAULT_ADMIN_STATE;
+  return DEFAULT_SITE_STATE;
+}
+
+export function addInquiry({ sender, email, subject = "Website Contact", message }) {
+  const current = loadAdminState();
+  const next = {
+    ...current,
+    inquiries: [
+      {
+        id: `INQ-${Date.now().toString().slice(-5)}`,
+        sender,
+        email,
+        subject,
+        message,
+        date: new Date().toISOString().slice(0, 10),
+        status: "Open",
+      },
+      ...current.inquiries,
+    ],
+  };
+  saveAdminState(next);
+}
+
+export function addMembershipSubmission({
+  studentName,
+  studentId = "N/A",
+  program = "Student",
+  amount = 100,
+  method = "GCash",
+  reference = "Uploaded Proof",
+}) {
+  const current = loadAdminState();
+  const next = {
+    ...current,
+    memberships: [
+      {
+        id: `MEM-${Date.now().toString().slice(-6)}`,
+        studentName,
+        studentId,
+        program,
+        amount,
+        method,
+        reference,
+        submittedAt: new Date().toLocaleString(),
+        status: "Pending",
+      },
+      ...current.memberships,
+    ],
+  };
+  saveAdminState(next);
+}
+
+export function useSiteStore() {
+  const [siteState, setSiteState] = useState(() => loadAdminState());
+
+  useEffect(() => {
+    const sync = () => setSiteState(loadAdminState());
+    window.addEventListener("storage", sync);
+    window.addEventListener(STORE_EVENT, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(STORE_EVENT, sync);
+    };
+  }, []);
+
+  return siteState;
 }

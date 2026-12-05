@@ -25,43 +25,37 @@ import {
   FaRedo,
   FaEye,
   FaEyeSlash,
+  FaEdit,
+  FaSave,
+  FaGlobe,
 } from "react-icons/fa";
 import {
   loadAdminState,
   saveAdminState,
   resetAdminState,
+  STORE_EVENT,
 } from "../utils/adminStore";
 
 const ADMIN_AUTH_KEY = "ssc_admin_authenticated";
+const ADMIN_EMAIL =
+  process.env.REACT_APP_ADMIN_EMAIL || "trstnjorge@gmail.com";
+const ADMIN_PASSCODE =
+  process.env.REACT_APP_ADMIN_PASSCODE || "cuarterotristanjorge2026$";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: <FaChartPie /> },
-  { id: "memberships", label: "Memberships", icon: <FaIdBadge /> },
+  { id: "site", label: "Site & Hero", icon: <FaGlobe /> },
   { id: "announcements", label: "Announcements", icon: <FaBullhorn /> },
   { id: "events", label: "Events", icon: <FaCalendarAlt /> },
   { id: "officers", label: "Officers", icon: <FaUsers /> },
+  { id: "memberships", label: "Memberships", icon: <FaIdBadge /> },
   { id: "inquiries", label: "Inquiries", icon: <FaInbox /> },
   { id: "settings", label: "Settings", icon: <FaCog /> },
-];
-
-const WEEKLY_ACTIVITY = [
-  { day: "Mon", visits: 140, submissions: 4 },
-  { day: "Tue", visits: 210, submissions: 7 },
-  { day: "Wed", visits: 185, submissions: 5 },
-  { day: "Thu", visits: 260, submissions: 9 },
-  { day: "Fri", visits: 310, submissions: 12 },
-  { day: "Sat", visits: 195, submissions: 6 },
-  { day: "Sun", visits: 165, submissions: 3 },
 ];
 
 /* ============================================================
    ADMIN LOGIN GATE
 ============================================================ */
-
-const ADMIN_EMAIL =
-  process.env.REACT_APP_ADMIN_EMAIL || "admin@sscfortis.edu.ph";
-const ADMIN_PASSCODE =
-  process.env.REACT_APP_ADMIN_PASSCODE || "fortis2026";
 
 function AdminLogin({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -78,7 +72,7 @@ function AdminLogin({ onLogin }) {
       sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
       onLogin();
     } else {
-      setError("Invalid council email or passcode. Please verify your credentials.");
+      setError("Invalid email or passcode. Please verify your credentials.");
     }
   };
 
@@ -119,7 +113,7 @@ function AdminLogin({ onLogin }) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="officer@sscfortis.edu.ph"
+              placeholder="Enter council email"
               autoComplete="username"
               required
               className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:border-crimson transition"
@@ -195,11 +189,23 @@ export default function AdminPage() {
   const [tab, setTab] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [savedToast, setSavedToast] = useState("");
 
-  // Filters & Forms
+  // Filters
   const [memberFilter, setMemberFilter] = useState("All");
   const [inquiryFilter, setInquiryFilter] = useState("All");
 
+  // Edit IDs
+  const [editingAnnId, setEditingAnnId] = useState(null);
+  const [editAnnDraft, setEditAnnDraft] = useState({});
+
+  const [editingEvtId, setEditingEvtId] = useState(null);
+  const [editEvtDraft, setEditEvtDraft] = useState({});
+
+  const [editingOfficerId, setEditingOfficerId] = useState(null);
+  const [editOfficerDraft, setEditOfficerDraft] = useState({});
+
+  // Create forms
   const [newAnn, setNewAnn] = useState({
     title: "",
     date: "",
@@ -216,17 +222,42 @@ export default function AdminPage() {
     name: "",
     role: "",
     type: "Officer",
+    photo: "assets/ssc-logo.png",
   });
 
+  const notifySaved = (msg = "Changes saved to live site") => {
+    setSavedToast(msg);
+    setTimeout(() => setSavedToast(""), 2500);
+  };
+
   useEffect(() => {
-    saveAdminState(state);
-  }, [state]);
+    const sync = () => setState(loadAdminState());
+    window.addEventListener("storage", sync);
+    window.addEventListener(STORE_EVENT, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(STORE_EVENT, sync);
+    };
+  }, []);
+
+  const commitState = (updater, toastMsg) => {
+    setState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      saveAdminState(next);
+      return next;
+    });
+    if (toastMsg) notifySaved(toastMsg);
+  };
 
   const metrics = useMemo(() => {
     const approved = state.memberships.filter((m) => m.status === "Approved");
     const pending = state.memberships.filter((m) => m.status === "Pending");
     const openInquiries = state.inquiries.filter((i) => i.status === "Open");
     const activeEvents = state.events.filter((e) => e.status !== "Completed");
+    const publishedAnn = state.announcements.filter(
+      (a) => a.status === "Published"
+    );
+    const activeOfficers = state.officers.filter((o) => o.active !== false);
     const totalRevenue = approved.reduce((sum, m) => sum + (m.amount || 0), 0);
 
     return {
@@ -234,6 +265,8 @@ export default function AdminPage() {
       pendingCount: pending.length,
       openInquiriesCount: openInquiries.length,
       activeEventsCount: activeEvents.length,
+      publishedAnnCount: publishedAnn.length,
+      activeOfficersCount: activeOfficers.length,
       totalRevenue,
     };
   }, [state]);
@@ -247,15 +280,26 @@ export default function AdminPage() {
     setAuthed(false);
   };
 
-  /* ================= HANDLERS ================= */
+  /* ================= SITE & HERO HANDLERS ================= */
+
+  const handleSiteSave = (e) => {
+    e.preventDefault();
+    saveAdminState(state);
+    notifySaved("Site & Featured Event updated on live website");
+  };
+
+  /* ================= MEMBERSHIP HANDLERS ================= */
 
   const updateMembershipStatus = (id, status) => {
-    setState((prev) => ({
-      ...prev,
-      memberships: prev.memberships.map((m) =>
-        m.id === id ? { ...m, status } : m
-      ),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        memberships: prev.memberships.map((m) =>
+          m.id === id ? { ...m, status } : m
+        ),
+      }),
+      `Membership marked as ${status}`
+    );
   };
 
   const exportMembersCSV = () => {
@@ -293,48 +337,80 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
+  /* ================= ANNOUNCEMENT HANDLERS ================= */
+
   const addAnnouncement = (e) => {
     e.preventDefault();
     if (!newAnn.title.trim()) return;
-    setState((prev) => ({
-      ...prev,
-      announcements: [
-        {
-          id: `ann-${Date.now()}`,
-          ...newAnn,
-          status: "Published",
-        },
-        ...prev.announcements,
-      ],
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        announcements: [
+          {
+            id: `ann-${Date.now()}`,
+            ...newAnn,
+            status: "Published",
+          },
+          ...prev.announcements,
+        ],
+      }),
+      "Announcement published to live site"
+    );
     setNewAnn({ title: "", date: "", category: "SSC News", description: "" });
   };
 
+  const saveEditAnnouncement = (id) => {
+    commitState(
+      (prev) => ({
+        ...prev,
+        announcements: prev.announcements.map((a) =>
+          a.id === id ? { ...a, ...editAnnDraft } : a
+        ),
+      }),
+      "Announcement updated"
+    );
+    setEditingAnnId(null);
+  };
+
   const toggleAnnouncementStatus = (id) => {
-    setState((prev) => ({
-      ...prev,
-      announcements: prev.announcements.map((a) =>
-        a.id === id
-          ? { ...a, status: a.status === "Published" ? "Scheduled" : "Published" }
-          : a
-      ),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        announcements: prev.announcements.map((a) =>
+          a.id === id
+            ? {
+                ...a,
+                status: a.status === "Published" ? "Scheduled" : "Published",
+              }
+            : a
+        ),
+      }),
+      "Announcement status updated"
+    );
   };
 
   const deleteAnnouncement = (id) => {
-    setState((prev) => ({
-      ...prev,
-      announcements: prev.announcements.filter((a) => a.id !== id),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        announcements: prev.announcements.filter((a) => a.id !== id),
+      }),
+      "Announcement removed"
+    );
   };
+
+  /* ================= EVENT HANDLERS ================= */
 
   const addEvent = (e) => {
     e.preventDefault();
     if (!newEvt.title.trim()) return;
-    setState((prev) => ({
-      ...prev,
-      events: [{ id: `evt-${Date.now()}`, ...newEvt }, ...prev.events],
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        events: [{ id: `evt-${Date.now()}`, ...newEvt }, ...prev.events],
+      }),
+      "Event added to live site"
+    );
     setNewEvt({
       title: "",
       date: "To Be Announced",
@@ -343,58 +419,113 @@ export default function AdminPage() {
     });
   };
 
+  const saveEditEvent = (id) => {
+    commitState(
+      (prev) => ({
+        ...prev,
+        events: prev.events.map((ev) =>
+          ev.id === id ? { ...ev, ...editEvtDraft } : ev
+        ),
+      }),
+      "Event updated on live site"
+    );
+    setEditingEvtId(null);
+  };
+
   const updateEventStatus = (id, status) => {
-    setState((prev) => ({
-      ...prev,
-      events: prev.events.map((ev) => (ev.id === id ? { ...ev, status } : ev)),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        events: prev.events.map((ev) =>
+          ev.id === id ? { ...ev, status } : ev
+        ),
+      }),
+      "Event status updated"
+    );
   };
 
   const deleteEvent = (id) => {
-    setState((prev) => ({
-      ...prev,
-      events: prev.events.filter((ev) => ev.id !== id),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        events: prev.events.filter((ev) => ev.id !== id),
+      }),
+      "Event removed"
+    );
   };
+
+  /* ================= OFFICER HANDLERS ================= */
 
   const addOfficer = (e) => {
     e.preventDefault();
     if (!newOfficer.name.trim() || !newOfficer.role.trim()) return;
-    setState((prev) => ({
-      ...prev,
-      officers: [
-        ...prev.officers,
-        { id: `off-${Date.now()}`, ...newOfficer, active: true },
-      ],
-    }));
-    setNewOfficer({ name: "", role: "", type: "Officer" });
+    commitState(
+      (prev) => ({
+        ...prev,
+        officers: [
+          ...prev.officers,
+          { id: `off-${Date.now()}`, ...newOfficer, active: true },
+        ],
+      }),
+      "Officer added to live roster"
+    );
+    setNewOfficer({
+      name: "",
+      role: "",
+      type: "Officer",
+      photo: "assets/ssc-logo.png",
+    });
+  };
+
+  const saveEditOfficer = (id) => {
+    commitState(
+      (prev) => ({
+        ...prev,
+        officers: prev.officers.map((o) =>
+          o.id === id ? { ...o, ...editOfficerDraft } : o
+        ),
+      }),
+      "Officer updated on live roster"
+    );
+    setEditingOfficerId(null);
   };
 
   const toggleOfficerActive = (id) => {
-    setState((prev) => ({
-      ...prev,
-      officers: prev.officers.map((o) =>
-        o.id === id ? { ...o, active: !o.active } : o
-      ),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        officers: prev.officers.map((o) =>
+          o.id === id ? { ...o, active: !o.active } : o
+        ),
+      }),
+      "Officer visibility updated"
+    );
   };
 
   const deleteOfficer = (id) => {
-    setState((prev) => ({
-      ...prev,
-      officers: prev.officers.filter((o) => o.id !== id),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        officers: prev.officers.filter((o) => o.id !== id),
+      }),
+      "Officer removed"
+    );
   };
 
+  /* ================= INQUIRY & BACKUP HANDLERS ================= */
+
   const toggleInquiryStatus = (id) => {
-    setState((prev) => ({
-      ...prev,
-      inquiries: prev.inquiries.map((inq) =>
-        inq.id === id
-          ? { ...inq, status: inq.status === "Open" ? "Resolved" : "Open" }
-          : inq
-      ),
-    }));
+    commitState(
+      (prev) => ({
+        ...prev,
+        inquiries: prev.inquiries.map((inq) =>
+          inq.id === id
+            ? { ...inq, status: inq.status === "Open" ? "Resolved" : "Open" }
+            : inq
+        ),
+      }),
+      "Inquiry status updated"
+    );
   };
 
   const exportJSONBackup = () => {
@@ -404,13 +535,14 @@ export default function AdminPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "ssc-fortis-admin-backup.json";
+    a.download = "ssc-fortis-backup.json";
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const handleReset = () => {
     setState(resetAdminState());
+    notifySaved("Restored default council content");
   };
 
   const q = search.trim().toLowerCase();
@@ -448,6 +580,34 @@ export default function AdminPage() {
       return metrics.openInquiriesCount;
     return null;
   };
+
+  const liveCounts = [
+    {
+      label: "Published Announcements",
+      count: metrics.publishedAnnCount,
+      max: Math.max(state.announcements.length, 1),
+    },
+    {
+      label: "Active Events",
+      count: metrics.activeEventsCount,
+      max: Math.max(state.events.length, 1),
+    },
+    {
+      label: "Active Officers",
+      count: metrics.activeOfficersCount,
+      max: Math.max(state.officers.length, 1),
+    },
+    {
+      label: "Approved Memberships",
+      count: metrics.approvedCount,
+      max: Math.max(state.memberships.length, 1),
+    },
+    {
+      label: "Open Inquiries",
+      count: metrics.openInquiriesCount,
+      max: Math.max(state.inquiries.length, 1),
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-ivory text-navy flex">
@@ -608,16 +768,22 @@ export default function AdminPage() {
             </button>
             <div>
               <h1 className="font-display text-xl sm:text-2xl font-extrabold text-navy capitalize">
-                {tab}
+                {tab === "site" ? "Site & Hero" : tab}
               </h1>
               <p className="text-xs text-slate-500 hidden sm:block">
-                Supreme Student Council • AMA Computer College Lipa
+                Supreme Student Council • Live Website Management
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64">
+            {savedToast && (
+              <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+                <FaCheck className="text-[10px]" /> {savedToast}
+              </span>
+            )}
+
+            <div className="relative flex-1 sm:w-60">
               <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
               <input
                 type="text"
@@ -642,7 +808,6 @@ export default function AdminPage() {
           {/* ==================== OVERVIEW ==================== */}
           {tab === "overview" && (
             <div className="space-y-6">
-              {/* KPI CARDS */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatCard
                   label="Verified Collections"
@@ -653,62 +818,60 @@ export default function AdminPage() {
                 <StatCard
                   label="Pending Verifications"
                   value={metrics.pendingCount}
-                  sub="GCash proofs awaiting review"
+                  sub="Awaiting review"
                   accent="text-amber-600"
                 />
                 <StatCard
                   label="Active Programs"
                   value={metrics.activeEventsCount}
-                  sub={`${state.announcements.length} announcements`}
+                  sub={`${metrics.publishedAnnCount} published announcements`}
                   accent="text-crimson"
                 />
                 <StatCard
                   label="Open Inquiries"
                   value={metrics.openInquiriesCount}
-                  sub={`${state.officers.length} council members`}
+                  sub={`${metrics.activeOfficersCount} active officers`}
                   accent="text-navy"
                 />
               </div>
 
-              {/* CHART + SYSTEM HEALTH */}
               <div className="grid lg:grid-cols-12 gap-6">
+                {/* REAL LIVE COUNTS BREAKDOWN */}
                 <div className="lg:col-span-7 bg-white border border-navy/10 rounded-3xl p-6 shadow-card">
                   <div className="flex items-center justify-between mb-6">
                     <div>
                       <h2 className="font-display text-lg font-bold text-navy">
-                        Weekly Portal Activity
+                        Live Content & Operations
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Student visits & membership submissions
+                        Real-time counts from your active website data
                       </p>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
-                      ● Live Monitor
+                      ● Live Sync
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-7 gap-3 items-end h-44 pt-4">
-                    {WEEKLY_ACTIVITY.map((d) => {
-                      const heightPct = Math.round((d.visits / 320) * 100);
+                  <div className="space-y-4">
+                    {liveCounts.map((item) => {
+                      const pct = Math.min(
+                        100,
+                        Math.round((item.count / item.max) * 100)
+                      );
                       return (
-                        <div
-                          key={d.day}
-                          className="flex flex-col items-center gap-2 h-full justify-end"
-                        >
-                          <span className="text-[10px] font-bold text-slate-500">
-                            {d.visits}
-                          </span>
-                          <div className="w-full max-w-[36px] bg-ivory rounded-xl overflow-hidden flex items-end h-28 border border-navy/10">
-                            <motion.div
-                              initial={{ height: 0 }}
-                              animate={{ height: `${heightPct}%` }}
-                              transition={{ duration: 0.5 }}
-                              className="w-full bg-gradient-to-t from-crimson to-navy rounded-t-lg"
+                        <div key={item.label} className="space-y-1.5">
+                          <div className="flex justify-between text-xs font-semibold">
+                            <span className="text-navy">{item.label}</span>
+                            <span className="text-crimson font-bold">
+                              {item.count}
+                            </span>
+                          </div>
+                          <div className="h-2.5 rounded-full bg-ivory border border-navy/10 overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-crimson to-navy rounded-full transition-all duration-500"
+                              style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <span className="text-[11px] font-bold text-navy">
-                            {d.day}
-                          </span>
                         </div>
                       );
                     })}
@@ -719,19 +882,19 @@ export default function AdminPage() {
                 <div className="lg:col-span-5 bg-white border border-navy/10 rounded-3xl p-6 shadow-card flex flex-col justify-between">
                   <div>
                     <h2 className="font-display text-lg font-bold text-navy mb-1">
-                      Service & Integration Monitor
+                      Website Module Status
                     </h2>
                     <p className="text-xs text-slate-500 mb-5">
-                      Real-time status of SSC–FORTIS modules
+                      Live components connected to Admin Store
                     </p>
 
                     <div className="space-y-3">
                       {[
-                        { name: "Public Portal & Assets", status: "Operational" },
-                        { name: "Membership GCash Upload", status: "Operational" },
-                        { name: "Accomplishment Report PDF", status: "Operational" },
-                        { name: "Project ACE & Printing Form", status: "Operational" },
-                        { name: "EmailJS Contact Relay", status: "Configured" },
+                        { name: "Hero & Featured Spotlight", status: "Live Sync" },
+                        { name: "Announcements & SSC News", status: "Live Sync" },
+                        { name: "Events & Programs", status: "Live Sync" },
+                        { name: "Officers Roster", status: "Live Sync" },
+                        { name: "Membership & Contact Capture", status: "Active" },
                       ].map((svc, idx) => (
                         <div
                           key={idx}
@@ -749,160 +912,229 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
-
-              {/* RECENT SUBMISSIONS */}
-              <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-display text-lg font-bold text-navy">
-                    Pending Membership Reviews
-                  </h2>
-                  <button
-                    onClick={() => setTab("memberships")}
-                    className="text-xs font-bold text-crimson hover:underline"
-                  >
-                    Manage All →
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  {state.memberships
-                    .filter((m) => m.status === "Pending")
-                    .slice(0, 3)
-                    .map((m) => (
-                      <div
-                        key={m.id}
-                        className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-ivory border border-navy/10"
-                      >
-                        <div>
-                          <p className="font-bold text-sm text-navy">
-                            {m.studentName}{" "}
-                            <span className="text-xs font-normal text-slate-500">
-                              ({m.studentId} • {m.program})
-                            </span>
-                          </p>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            Ref: {m.reference} • ₱{m.amount} via {m.method}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() =>
-                              updateMembershipStatus(m.id, "Approved")
-                            }
-                            className="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() =>
-                              updateMembershipStatus(m.id, "Rejected")
-                            }
-                            className="px-3.5 py-1.5 rounded-full bg-crimson/10 text-crimson text-xs font-bold hover:bg-crimson hover:text-white transition"
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  {metrics.pendingCount === 0 && (
-                    <p className="text-sm text-slate-500 py-4 text-center">
-                      All membership submissions have been reviewed.
-                    </p>
-                  )}
-                </div>
-              </div>
             </div>
           )}
 
-          {/* ==================== MEMBERSHIPS ==================== */}
-          {tab === "memberships" && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-2">
-                  {["All", "Pending", "Approved", "Rejected"].map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setMemberFilter(f)}
-                      className={`px-4 py-2 rounded-full text-xs font-bold transition ${
-                        memberFilter === f
-                          ? "bg-crimson text-yellow"
-                          : "bg-white border border-navy/10 text-navy hover:bg-navy/5"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
+          {/* ==================== SITE & HERO ==================== */}
+          {tab === "site" && (
+            <form onSubmit={handleSiteSave} className="grid lg:grid-cols-2 gap-6">
+              <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4">
+                <h2 className="font-display text-lg font-bold text-navy">
+                  Hero Section Content
+                </h2>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    Eyebrow Badge
+                  </label>
+                  <input
+                    type="text"
+                    value={state.siteSettings.eyebrow}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        siteSettings: {
+                          ...prev.siteSettings,
+                          eyebrow: e.target.value,
+                        },
+                      }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                      Hero Title
+                    </label>
+                    <input
+                      type="text"
+                      value={state.siteSettings.heroTitle}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          siteSettings: {
+                            ...prev.siteSettings,
+                            heroTitle: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                      Highlight Word
+                    </label>
+                    <input
+                      type="text"
+                      value={state.siteSettings.heroHighlight}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          siteSettings: {
+                            ...prev.siteSettings,
+                            heroHighlight: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    Hero Subtitle
+                  </label>
+                  <textarea
+                    rows="3"
+                    value={state.siteSettings.heroSubtitle}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        siteSettings: {
+                          ...prev.siteSettings,
+                          heroSubtitle: e.target.value,
+                        },
+                      }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                      Academic Year
+                    </label>
+                    <input
+                      type="text"
+                      value={state.siteSettings.academicYear}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          siteSettings: {
+                            ...prev.siteSettings,
+                            academicYear: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                      Council Badge
+                    </label>
+                    <input
+                      type="text"
+                      value={state.siteSettings.councilBadge}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          siteSettings: {
+                            ...prev.siteSettings,
+                            councilBadge: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card space-y-4 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <h2 className="font-display text-lg font-bold text-navy">
+                    Featured Event Spotlight
+                  </h2>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                      Event Title
+                    </label>
+                    <input
+                      type="text"
+                      value={state.featuredEvent.title}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          featuredEvent: {
+                            ...prev.featuredEvent,
+                            title: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                        Display Date
+                      </label>
+                      <input
+                        type="text"
+                        value={state.featuredEvent.date}
+                        onChange={(e) =>
+                          setState((prev) => ({
+                            ...prev,
+                            featuredEvent: {
+                              ...prev.featuredEvent,
+                              date: e.target.value,
+                            },
+                          }))
+                        }
+                        className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                        Countdown Target (ISO)
+                      </label>
+                      <input
+                        type="text"
+                        value={state.featuredEvent.targetDate}
+                        onChange={(e) =>
+                          setState((prev) => ({
+                            ...prev,
+                            featuredEvent: {
+                              ...prev.featuredEvent,
+                              targetDate: e.target.value,
+                            },
+                          }))
+                        }
+                        className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                      Description
+                    </label>
+                    <textarea
+                      rows="3"
+                      value={state.featuredEvent.description}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          featuredEvent: {
+                            ...prev.featuredEvent,
+                            description: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                    />
+                  </div>
                 </div>
 
                 <button
-                  onClick={exportMembersCSV}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition"
+                  type="submit"
+                  className="w-full bg-crimson hover:bg-navy text-yellow font-bold py-3.5 rounded-full text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition"
                 >
-                  <FaDownload className="text-[11px]" /> Export CSV
+                  <FaSave /> Save & Apply to Live Website
                 </button>
               </div>
-
-              <div className="bg-white border border-navy/10 rounded-3xl shadow-card overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="bg-ivory border-b border-navy/10 text-[11px] uppercase tracking-wider text-slate-500">
-                        <th className="py-3.5 px-5">Student</th>
-                        <th className="py-3.5 px-4">Program</th>
-                        <th className="py-3.5 px-4">Reference</th>
-                        <th className="py-3.5 px-4">Submitted</th>
-                        <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-5 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-navy/10">
-                      {filteredMembers.map((m) => (
-                        <tr key={m.id} className="hover:bg-ivory/60 transition">
-                          <td className="py-3.5 px-5">
-                            <p className="font-bold text-navy">{m.studentName}</p>
-                            <p className="text-xs text-slate-500">{m.studentId}</p>
-                          </td>
-                          <td className="py-3.5 px-4 text-xs font-semibold">
-                            {m.program}
-                          </td>
-                          <td className="py-3.5 px-4 text-xs font-mono text-slate-600">
-                            {m.reference} (₱{m.amount})
-                          </td>
-                          <td className="py-3.5 px-4 text-xs text-slate-500">
-                            {m.submittedAt}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <StatusBadge status={m.status} />
-                          </td>
-                          <td className="py-3.5 px-5 text-right">
-                            <div className="inline-flex gap-2">
-                              <button
-                                onClick={() =>
-                                  updateMembershipStatus(m.id, "Approved")
-                                }
-                                title="Approve"
-                                className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition"
-                              >
-                                <FaCheck className="text-xs" />
-                              </button>
-                              <button
-                                onClick={() =>
-                                  updateMembershipStatus(m.id, "Rejected")
-                                }
-                                title="Reject"
-                                className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
-                              >
-                                <FaBan className="text-xs" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+            </form>
           )}
 
           {/* ==================== ANNOUNCEMENTS ==================== */}
@@ -968,41 +1200,109 @@ export default function AdminPage() {
                 {state.announcements.map((a) => (
                   <div
                     key={a.id}
-                    className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card"
                   >
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span className="px-2.5 py-0.5 rounded-full bg-navy/10 text-navy text-[10px] font-bold uppercase">
-                          {a.category}
-                        </span>
-                        <span className="text-xs text-slate-500">{a.date}</span>
+                    {editingAnnId === a.id ? (
+                      <div className="space-y-3">
+                        <div className="grid sm:grid-cols-2 gap-3">
+                          <input
+                            type="text"
+                            value={editAnnDraft.title}
+                            onChange={(e) =>
+                              setEditAnnDraft({
+                                ...editAnnDraft,
+                                title: e.target.value,
+                              })
+                            }
+                            className="px-3.5 py-2 rounded-xl bg-ivory border border-navy/15 text-sm font-bold"
+                          />
+                          <input
+                            type="text"
+                            value={editAnnDraft.date}
+                            onChange={(e) =>
+                              setEditAnnDraft({
+                                ...editAnnDraft,
+                                date: e.target.value,
+                              })
+                            }
+                            className="px-3.5 py-2 rounded-xl bg-ivory border border-navy/15 text-sm"
+                          />
+                        </div>
+                        <textarea
+                          rows="2"
+                          value={editAnnDraft.description}
+                          onChange={(e) =>
+                            setEditAnnDraft({
+                              ...editAnnDraft,
+                              description: e.target.value,
+                            })
+                          }
+                          className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-navy/15 text-sm"
+                        />
+                        <div className="flex gap-2 justify-end">
+                          <button
+                            onClick={() => setEditingAnnId(null)}
+                            className="px-4 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => saveEditAnnouncement(a.id)}
+                            className="px-4 py-1.5 rounded-full bg-crimson text-yellow text-xs font-bold flex items-center gap-1.5"
+                          >
+                            <FaSave /> Save
+                          </button>
+                        </div>
                       </div>
-                      <h3 className="font-display text-lg font-bold text-navy">
-                        {a.title}
-                      </h3>
-                      <p className="text-sm text-slate-600 mt-1">
-                        {a.description}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={() => toggleAnnouncementStatus(a.id)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-                          a.status === "Published"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
-                      >
-                        {a.status}
-                      </button>
-                      <button
-                        onClick={() => deleteAnnouncement(a.id)}
-                        aria-label="Delete Announcement"
-                        className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
-                      >
-                        <FaTrash className="text-xs" />
-                      </button>
-                    </div>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className="px-2.5 py-0.5 rounded-full bg-navy/10 text-navy text-[10px] font-bold uppercase">
+                              {a.category}
+                            </span>
+                            <span className="text-xs text-slate-500">
+                              {a.date}
+                            </span>
+                          </div>
+                          <h3 className="font-display text-lg font-bold text-navy">
+                            {a.title}
+                          </h3>
+                          <p className="text-sm text-slate-600 mt-1">
+                            {a.description}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => toggleAnnouncementStatus(a.id)}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                              a.status === "Published"
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            {a.status}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setEditingAnnId(a.id);
+                              setEditAnnDraft({ ...a });
+                            }}
+                            aria-label="Edit Announcement"
+                            className="w-8 h-8 rounded-full bg-navy/10 text-navy hover:bg-navy hover:text-yellow flex items-center justify-center transition"
+                          >
+                            <FaEdit className="text-xs" />
+                          </button>
+                          <button
+                            onClick={() => deleteAnnouncement(a.id)}
+                            aria-label="Delete Announcement"
+                            className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
+                          >
+                            <FaTrash className="text-xs" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1073,38 +1373,101 @@ export default function AdminPage() {
                     key={ev.id}
                     className="bg-white border border-navy/10 rounded-3xl p-5 shadow-card flex flex-col justify-between gap-4"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-xs font-bold text-crimson">
-                          {ev.date}
-                        </span>
-                        <select
-                          value={ev.status}
+                    {editingEvtId === ev.id ? (
+                      <div className="space-y-3">
+                        <input
+                          type="text"
+                          value={editEvtDraft.title}
                           onChange={(e) =>
-                            updateEventStatus(ev.id, e.target.value)
+                            setEditEvtDraft({
+                              ...editEvtDraft,
+                              title: e.target.value,
+                            })
                           }
-                          className="text-xs font-bold px-2.5 py-1 rounded-full bg-ivory border border-navy/10"
-                        >
-                          <option>Upcoming</option>
-                          <option>Ongoing</option>
-                          <option>Completed</option>
-                        </select>
+                          className="w-full px-3 py-2 rounded-xl bg-ivory border border-navy/15 text-sm font-bold"
+                        />
+                        <input
+                          type="text"
+                          value={editEvtDraft.date}
+                          onChange={(e) =>
+                            setEditEvtDraft({
+                              ...editEvtDraft,
+                              date: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-ivory border border-navy/15 text-xs"
+                        />
+                        <textarea
+                          rows="3"
+                          value={editEvtDraft.description}
+                          onChange={(e) =>
+                            setEditEvtDraft({
+                              ...editEvtDraft,
+                              description: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-ivory border border-navy/15 text-xs"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => setEditingEvtId(null)}
+                            className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => saveEditEvent(ev.id)}
+                            className="px-3 py-1.5 rounded-full bg-crimson text-yellow text-xs font-bold flex items-center gap-1"
+                          >
+                            <FaSave /> Save
+                          </button>
+                        </div>
                       </div>
-                      <h3 className="font-display text-lg font-bold text-navy">
-                        {ev.title}
-                      </h3>
-                      <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                        {ev.description}
-                      </p>
-                    </div>
-                    <div className="flex justify-end">
-                      <button
-                        onClick={() => deleteEvent(ev.id)}
-                        className="text-xs font-semibold text-crimson hover:underline flex items-center gap-1"
-                      >
-                        <FaTrash className="text-[10px]" /> Remove
-                      </button>
-                    </div>
+                    ) : (
+                      <>
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <span className="text-xs font-bold text-crimson">
+                              {ev.date}
+                            </span>
+                            <select
+                              value={ev.status}
+                              onChange={(e) =>
+                                updateEventStatus(ev.id, e.target.value)
+                              }
+                              className="text-xs font-bold px-2.5 py-1 rounded-full bg-ivory border border-navy/10"
+                            >
+                              <option>Upcoming</option>
+                              <option>Ongoing</option>
+                              <option>Completed</option>
+                            </select>
+                          </div>
+                          <h3 className="font-display text-lg font-bold text-navy">
+                            {ev.title}
+                          </h3>
+                          <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                            {ev.description}
+                          </p>
+                        </div>
+                        <div className="flex justify-end gap-3">
+                          <button
+                            onClick={() => {
+                              setEditingEvtId(ev.id);
+                              setEditEvtDraft({ ...ev });
+                            }}
+                            className="text-xs font-semibold text-navy hover:underline flex items-center gap-1"
+                          >
+                            <FaEdit className="text-[10px]" /> Edit
+                          </button>
+                          <button
+                            onClick={() => deleteEvent(ev.id)}
+                            className="text-xs font-semibold text-crimson hover:underline flex items-center gap-1"
+                          >
+                            <FaTrash className="text-[10px]" /> Remove
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1141,6 +1504,15 @@ export default function AdminPage() {
                   required
                   className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
                 />
+                <input
+                  type="text"
+                  placeholder="Photo Path (e.g. assets/ssc-logo.png)"
+                  value={newOfficer.photo}
+                  onChange={(e) =>
+                    setNewOfficer({ ...newOfficer, photo: e.target.value })
+                  }
+                  className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-navy/10 text-sm focus:outline-none focus:border-crimson"
+                />
                 <select
                   value={newOfficer.type}
                   onChange={(e) =>
@@ -1163,40 +1535,201 @@ export default function AdminPage() {
                 {filteredOfficers.map((o) => (
                   <div
                     key={o.id}
-                    className="bg-white border border-navy/10 rounded-2xl p-5 shadow-card flex items-center justify-between gap-3"
+                    className="bg-white border border-navy/10 rounded-2xl p-5 shadow-card"
                   >
-                    <div className="min-w-0">
-                      <p className="font-bold text-sm text-navy truncate">
-                        {o.name}
-                      </p>
-                      <p className="text-xs text-crimson font-semibold truncate">
-                        {o.role}
-                      </p>
-                      <span className="inline-block mt-1.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-ivory border border-navy/10 text-slate-600">
-                        {o.type}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={() => toggleOfficerActive(o.id)}
-                        className={`px-3 py-1 rounded-full text-[11px] font-bold ${
-                          o.active
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
-                      >
-                        {o.active ? "Active" : "Inactive"}
-                      </button>
-                      <button
-                        onClick={() => deleteOfficer(o.id)}
-                        aria-label="Remove Officer"
-                        className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
-                      >
-                        <FaTrash className="text-xs" />
-                      </button>
-                    </div>
+                    {editingOfficerId === o.id ? (
+                      <div className="space-y-2.5">
+                        <input
+                          type="text"
+                          value={editOfficerDraft.name}
+                          onChange={(e) =>
+                            setEditOfficerDraft({
+                              ...editOfficerDraft,
+                              name: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-1.5 rounded-xl bg-ivory border border-navy/15 text-xs font-bold"
+                        />
+                        <input
+                          type="text"
+                          value={editOfficerDraft.role}
+                          onChange={(e) =>
+                            setEditOfficerDraft({
+                              ...editOfficerDraft,
+                              role: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-1.5 rounded-xl bg-ivory border border-navy/15 text-xs"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => setEditingOfficerId(null)}
+                            className="px-3 py-1 rounded-full bg-slate-100 text-xs font-bold"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => saveEditOfficer(o.id)}
+                            className="px-3 py-1 rounded-full bg-crimson text-yellow text-xs font-bold flex items-center gap-1"
+                          >
+                            <FaSave /> Save
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-navy truncate">
+                            {o.name}
+                          </p>
+                          <p className="text-xs text-crimson font-semibold truncate">
+                            {o.role}
+                          </p>
+                          <span className="inline-block mt-1.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-ivory border border-navy/10 text-slate-600">
+                            {o.type}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={() => toggleOfficerActive(o.id)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                              o.active
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            {o.active ? "Active" : "Hidden"}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setEditingOfficerId(o.id);
+                              setEditOfficerDraft({ ...o });
+                            }}
+                            aria-label="Edit Officer"
+                            className="w-8 h-8 rounded-full bg-navy/10 text-navy hover:bg-navy hover:text-yellow flex items-center justify-center transition"
+                          >
+                            <FaEdit className="text-xs" />
+                          </button>
+                          <button
+                            onClick={() => deleteOfficer(o.id)}
+                            aria-label="Remove Officer"
+                            className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
+                          >
+                            <FaTrash className="text-xs" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* ==================== MEMBERSHIPS ==================== */}
+          {tab === "memberships" && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  {["All", "Pending", "Approved", "Rejected"].map((f) => (
+                    <button
+                      key={f}
+                      onClick={() => setMemberFilter(f)}
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition ${
+                        memberFilter === f
+                          ? "bg-crimson text-yellow"
+                          : "bg-white border border-navy/10 text-navy hover:bg-navy/5"
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={exportMembersCSV}
+                  disabled={state.memberships.length === 0}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition disabled:opacity-40"
+                >
+                  <FaDownload className="text-[11px]" /> Export CSV
+                </button>
+              </div>
+
+              <div className="bg-white border border-navy/10 rounded-3xl shadow-card overflow-hidden">
+                {filteredMembers.length === 0 ? (
+                  <div className="p-12 text-center">
+                    <FaIdBadge className="text-4xl text-navy/20 mx-auto mb-3" />
+                    <p className="font-display text-lg font-bold text-navy">
+                      No Membership Submissions Yet
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Real student membership uploads from the website will appear here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-sm">
+                      <thead>
+                        <tr className="bg-ivory border-b border-navy/10 text-[11px] uppercase tracking-wider text-slate-500">
+                          <th className="py-3.5 px-5">Student</th>
+                          <th className="py-3.5 px-4">Program</th>
+                          <th className="py-3.5 px-4">Reference</th>
+                          <th className="py-3.5 px-4">Submitted</th>
+                          <th className="py-3.5 px-4">Status</th>
+                          <th className="py-3.5 px-5 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-navy/10">
+                        {filteredMembers.map((m) => (
+                          <tr key={m.id} className="hover:bg-ivory/60 transition">
+                            <td className="py-3.5 px-5">
+                              <p className="font-bold text-navy">
+                                {m.studentName}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {m.studentId}
+                              </p>
+                            </td>
+                            <td className="py-3.5 px-4 text-xs font-semibold">
+                              {m.program}
+                            </td>
+                            <td className="py-3.5 px-4 text-xs font-mono text-slate-600">
+                              {m.reference} (₱{m.amount})
+                            </td>
+                            <td className="py-3.5 px-4 text-xs text-slate-500">
+                              {m.submittedAt}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <StatusBadge status={m.status} />
+                            </td>
+                            <td className="py-3.5 px-5 text-right">
+                              <div className="inline-flex gap-2">
+                                <button
+                                  onClick={() =>
+                                    updateMembershipStatus(m.id, "Approved")
+                                  }
+                                  title="Approve"
+                                  className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition"
+                                >
+                                  <FaCheck className="text-xs" />
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    updateMembershipStatus(m.id, "Rejected")
+                                  }
+                                  title="Reject"
+                                  className="w-8 h-8 rounded-full bg-crimson/10 text-crimson hover:bg-crimson hover:text-white flex items-center justify-center transition"
+                                >
+                                  <FaBan className="text-xs" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1220,54 +1753,66 @@ export default function AdminPage() {
                 ))}
               </div>
 
-              <div className="space-y-4">
-                {filteredInquiries.map((inq) => (
-                  <div
-                    key={inq.id}
-                    className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2.5 mb-1.5">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                            inq.status === "Open"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-emerald-50 text-emerald-700"
-                          }`}
-                        >
-                          {inq.status}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                          {inq.date} • {inq.sender} ({inq.email})
-                        </span>
+              {filteredInquiries.length === 0 ? (
+                <div className="bg-white border border-navy/10 rounded-3xl p-12 text-center shadow-card">
+                  <FaInbox className="text-4xl text-navy/20 mx-auto mb-3" />
+                  <p className="font-display text-lg font-bold text-navy">
+                    No Student Inquiries Yet
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Messages submitted through the website Contact form will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredInquiries.map((inq) => (
+                    <div
+                      key={inq.id}
+                      className="bg-white border border-navy/10 rounded-3xl p-6 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2.5 mb-1.5">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              inq.status === "Open"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-emerald-50 text-emerald-700"
+                            }`}
+                          >
+                            {inq.status}
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            {inq.date} • {inq.sender} ({inq.email})
+                          </span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold text-navy">
+                          {inq.subject}
+                        </h3>
+                        <p className="text-sm text-slate-600 mt-1">
+                          {inq.message}
+                        </p>
                       </div>
-                      <h3 className="font-display text-lg font-bold text-navy">
-                        {inq.subject}
-                      </h3>
-                      <p className="text-sm text-slate-600 mt-1">
-                        {inq.message}
-                      </p>
-                    </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={`mailto:${inq.email}?subject=Re: ${encodeURIComponent(
-                          inq.subject
-                        )}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition"
-                      >
-                        <FaEnvelope className="text-[11px]" /> Reply
-                      </a>
-                      <button
-                        onClick={() => toggleInquiryStatus(inq.id)}
-                        className="px-4 py-2 rounded-full bg-ivory border border-navy/15 text-navy text-xs font-bold hover:bg-emerald-50 hover:text-emerald-700 transition"
-                      >
-                        {inq.status === "Open" ? "Mark Resolved" : "Reopen"}
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <a
+                          href={`mailto:${inq.email}?subject=Re: ${encodeURIComponent(
+                            inq.subject
+                          )}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-navy text-yellow text-xs font-bold hover:bg-crimson transition"
+                        >
+                          <FaEnvelope className="text-[11px]" /> Reply
+                        </a>
+                        <button
+                          onClick={() => toggleInquiryStatus(inq.id)}
+                          className="px-4 py-2 rounded-full bg-ivory border border-navy/15 text-navy text-xs font-bold hover:bg-emerald-50 hover:text-emerald-700 transition"
+                        >
+                          {inq.status === "Open" ? "Mark Resolved" : "Reopen"}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -1279,7 +1824,7 @@ export default function AdminPage() {
                   Data Backup & Export
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Download a complete JSON snapshot of all announcements, events, membership records, officers, and inquiries.
+                  Download a complete JSON snapshot of your live site settings, announcements, events, officers, and submissions.
                 </p>
                 <button
                   onClick={exportJSONBackup}
@@ -1294,7 +1839,7 @@ export default function AdminPage() {
                   Restore Workspace Defaults
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Restore the admin console back to the default SSC–FORTIS council records.
+                  Restore all site content back to the original SSC–FORTIS defaults and clear local submissions.
                 </p>
                 <button
                   onClick={handleReset}

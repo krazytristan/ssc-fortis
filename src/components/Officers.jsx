@@ -1,30 +1,15 @@
 import { motion, useAnimation } from "framer-motion";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { FaFacebookF, FaInstagram, FaTwitter } from "react-icons/fa";
-
-/* ================= OFFICERS DATA ================= */
-
-const members = [
-  { name: "Mr. Tristan Jorge Cuartero", role: "Adviser", photo: "assets/adviser.jpg", type: "Adviser" },
-  { name: "John Mark M. Espiritu", role: "President", photo: "assets/JohnMark.JPG", type: "Officer" },
-  { name: "Regine Suarez Candido", role: "Internal Vice President", photo: "assets/Suarez.JPG", type: "Officer" },
-  { name: "Kathleen Thea D. Recede", role: "External Vice President", photo: "assets/kthea.jpg", type: "Officer" },
-  { name: "Vanessa Mendoza Sangalang", role: "Secretary", photo: "assets/vanessa.jpg", type: "Officer" },
-  { name: "Kathryne Anne Garcia Sapon", role: "Treasurer | Auditor", photo: "assets/Kathsapon.JPG", type: "Officer" },
-  { name: "Nadine G. De Guzman", role: "Board of Director", photo: "assets/nadine.jpg", type: "Officer" },
-  { name: "Marvin Paul Orozco", role: "Board of Director", photo: "assets/marvin.jpg", type: "Officer" },
-  { name: "Benji Alurin Maquiñana", role: "Committee Head – GAD", photo: "assets/benji.jpg", type: "Officer" },
-  { name: "Rodolfo C. Guce III", role: "Committee Head – Health & Sports", photo: "assets/dither.JPG", type: "Officer" },
-  { name: "Charles Lois Neil Tan Viñalon", role: "Committee Head – Tech Ops", photo: "assets/CharlesLois.JPG", type: "Officer" },
-  { name: "Bejay Allen G. Macatangay", role: "Committee Head – Tech Ops", photo: "assets/bejay.jpg", type: "Officer" },
-  { name: "Florencio John B. Fonte III", role: "Graphic Designer / Layout", photo: "assets/fonte.jpg", type: "Officer" },
-];
-
-const loopMembers = [...members, ...members];
+import { useSiteStore } from "../utils/adminStore";
 
 /* ================= COMPONENT ================= */
 
 export default function Officers() {
+  const { officers } = useSiteStore();
+  const activeMembers = officers.filter((m) => m.active !== false);
+  const loopMembers = [...activeMembers, ...activeMembers];
+
   const controls = useAnimation();
   const trackRef = useRef(null);
   const containerRef = useRef(null);

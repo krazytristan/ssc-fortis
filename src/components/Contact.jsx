@@ -8,6 +8,7 @@ import {
   FaCommentDots,
   FaTimes,
 } from "react-icons/fa";
+import { addInquiry } from "../utils/adminStore";
 
 export default function Contact() {
   const [open, setOpen] = useState(false);
@@ -49,6 +50,13 @@ export default function Contact() {
 
     setLoading(true);
     setSent(false);
+
+    addInquiry({
+      sender: formData.name,
+      email: formData.email,
+      subject: "Website Contact Message",
+      message: formData.message,
+    });
 
     emailjs
       .send(

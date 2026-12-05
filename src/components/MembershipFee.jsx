@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa";
 
 import gcashQR from "../assets/qrcode.jpg";
+import { addMembershipSubmission } from "../utils/adminStore";
 
 /* ===============================
    DATA
@@ -122,6 +123,14 @@ export default function MembershipFee({ user }) {
       await fetch("/api/membership/upload", {
         method: "POST",
         body: formData,
+      });
+
+      addMembershipSubmission({
+        studentName: user?.name || "Student",
+        studentId: user?.id || "N/A",
+        amount: 100,
+        method: "GCash",
+        reference: file.name,
       });
 
       generateReceiptPDF();

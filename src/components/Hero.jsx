@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { FaArrowRight, FaChevronDown, FaAward, FaUsers, FaCalendarCheck } from "react-icons/fa";
 import heroBg from "../assets/hero-bg.jpg";
+import { useSiteStore } from "../utils/adminStore";
 
 const pillars = [
   { label: "Empowering Student Leaders", icon: <FaAward /> },
@@ -9,6 +10,8 @@ const pillars = [
 ];
 
 export default function Hero() {
+  const { siteSettings } = useSiteStore();
+
   return (
     <section
       id="hero"
@@ -46,18 +49,18 @@ export default function Hero() {
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-gold/40 text-yellow text-xs font-bold uppercase tracking-[0.22em] mb-6">
-            AMA Computer College Lipa • SSC–FORTIS
+            {siteSettings.eyebrow}
           </span>
 
           <h1 className="font-display text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-ivory mb-6 leading-[1.06]">
-            Supreme Student{" "}
+            {siteSettings.heroTitle}{" "}
             <span className="text-yellow italic font-bold block sm:inline">
-              Council
+              {siteSettings.heroHighlight}
             </span>
           </h1>
 
           <p className="text-base sm:text-lg text-ivory/85 max-w-xl mx-auto lg:mx-0 mb-9 leading-relaxed">
-            Empowering student leaders, promoting community involvement, and making campus life unforgettable.
+            {siteSettings.heroSubtitle}
           </p>
 
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
@@ -88,14 +91,14 @@ export default function Hero() {
             <div className="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-yellow font-bold">
-                  Academic Year 2025–2026
+                  {siteSettings.academicYear}
                 </p>
                 <h2 className="font-display text-xl font-bold text-ivory mt-0.5">
                   Core Pillars
                 </h2>
               </div>
               <span className="px-3 py-1 rounded-full bg-yellow/20 border border-gold/40 text-yellow text-xs font-bold">
-                FORTIS
+                {siteSettings.councilBadge}
               </span>
             </div>
 

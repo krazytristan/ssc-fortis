@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSiteStore } from "../utils/adminStore";
 
 import {
   FaStar,
@@ -64,19 +65,8 @@ function Countdown({ targetDate }) {
    SSC NEWS
 ========================================================= */
 
-function SSCNews() {
-  const news = [
-    {
-      title: "LinTECH na FEB-Ibig 2.0",
-      date: "February 12, 2026",
-      desc: "Celebrating innovation and creativity through competitions and booths.",
-    },
-    {
-      title: "SSC Consultation",
-      date: "March 20, 2026",
-      desc: "Open discussion between SSC officers and students.",
-    },
-  ];
+function SSCNews({ items }) {
+  const published = items.filter((a) => a.status === "Published");
 
   return (
     <div className="bg-white/5 backdrop-blur-md border border-gold/20 rounded-3xl p-6 sm:p-7">
@@ -86,9 +76,9 @@ function SSCNews() {
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
-        {news.map((item, i) => (
+        {published.map((item) => (
           <div
-            key={i}
+            key={item.id || item.title}
             className="bg-navy/50 p-5 rounded-2xl border border-white/10 hover:border-gold/40 transition"
           >
             <p className="text-[11px] font-bold uppercase tracking-wider text-yellow/80 mb-1.5">
@@ -98,7 +88,7 @@ function SSCNews() {
               {item.title}
             </h4>
             <p className="text-sm text-ivory/80 mt-2 leading-relaxed">
-              {item.desc}
+              {item.description || item.desc}
             </p>
           </div>
         ))}
@@ -181,6 +171,7 @@ function LiveAnnouncements() {
 ========================================================= */
 
 export default function Announcements() {
+  const { featuredEvent, announcements } = useSiteStore();
   const [openFeedback, setOpenFeedback] = useState(false);
   const [openCalendar, setOpenCalendar] = useState(false);
 
@@ -227,19 +218,18 @@ export default function Announcements() {
                 </div>
 
                 <h3 className="font-display text-3xl md:text-4xl font-extrabold text-navy">
-                  Educational Tour 2026
+                  {featuredEvent.title}
                 </h3>
 
                 <p className="font-semibold text-crimson text-sm mt-1.5">
-                  March 12, 2026
+                  {featuredEvent.date}
                 </p>
 
-                <Countdown targetDate="2026-03-12T04:30:00" />
+                <Countdown targetDate={featuredEvent.targetDate} />
               </div>
 
               <p className="text-sm sm:text-base text-slate-600 mt-6 pt-5 border-t border-navy/10 leading-relaxed">
-                Students will visit PAGASA, BSP Money Museum,
-                Mall of Asia and Enchanted Kingdom.
+                {featuredEvent.description}
               </p>
             </motion.div>
 
@@ -292,7 +282,7 @@ export default function Announcements() {
           {/* BOTTOM BENTO ROW: NEWS + GALLERY */}
           <div className="grid lg:grid-cols-12 gap-6">
             <div className="lg:col-span-6">
-              <SSCNews />
+              <SSCNews items={announcements} />
             </div>
             <div className="lg:col-span-6">
               <EventGallery />
